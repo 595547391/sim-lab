@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>初中物理 · 仿真实验（PhET 直连版）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#16202e;--ink2:#5a6b80;--line:#e2e8f0;--bg:#f4f6fa;
+  --blue:#1f5fa8;--blue2:#2f80d8;--green:#178a5a;--amber:#b4761a;--gray:#8b98a8;
+}
+html,body{height:100%}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.top{background:linear-gradient(120deg,#123a63,#1f5fa8 55%,#2f80d8);color:#fff;padding:14px 20px 13px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.top .brand{font-size:18px;font-weight:700;letter-spacing:.5px}
+.top .sub{font-size:12.5px;opacity:.82}
+.top .stat{margin-left:auto;font-size:12.5px;opacity:.9}
+.top .stat b{font-size:15px}
+.wrap{display:flex;height:calc(100% - 54px);min-height:0}
+.side{width:322px;flex:0 0 322px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side-head{padding:10px 14px;font-size:12.5px;color:var(--ink2);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#fbfcfe}
+.side-head span{font-size:11.5px;color:var(--gray)}
+#list{overflow:auto;padding:6px 0 40px;flex:1}
+.book{padding:8px 14px 4px;font-size:11.5px;font-weight:700;color:var(--blue);letter-spacing:1px;background:#f7f9fc;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}
+.chap{padding:9px 14px 5px;font-size:12.5px;font-weight:700;color:var(--ink);border-top:1px dashed #eef2f7}
+.chap:first-of-type{border-top:0}
+.row{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:7px 14px 7px 20px;cursor:pointer;font:inherit;color:inherit;border-left:3px solid transparent}
+.row:hover{background:#f2f7fd}
+.row.on{background:#e8f2fd;border-left-color:var(--blue2)}
+.row .no{font-size:11px;color:var(--gray);min-width:20px;padding-top:2px}
+.row .txt{flex:1;min-width:0}
+.row .nm{font-size:13px;line-height:1.35;display:block}
+.row .sec{font-size:11px;color:var(--ink2);line-height:1.4}
+.badge{font-size:10.5px;padding:1px 6px;border-radius:20px;white-space:nowrap;flex:0 0 auto;margin-top:2px;border:1px solid}
+.b-d{color:var(--green);border-color:#b6e0cb;background:#eef9f3}
+.b-n{color:var(--amber);border-color:#ecd7ab;background:#fdf7ea}
+.b-x{color:var(--gray);border-color:#dfe5ec;background:#f6f8fa}
+.stage{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 14px 10px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}
+.bar .t{min-width:0}
+.bar .crumb{font-size:11.5px;color:var(--ink2);display:block;margin-bottom:2px}
+.bar strong{font-size:16px}
+.acts{display:flex;gap:8px}
+button.act{font:inherit;font-size:12.5px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.act:hover{border-color:var(--blue2);color:var(--blue2)}
+button.act:disabled{opacity:.45;cursor:not-allowed}
+a.act{display:inline-flex;align-items:center;text-decoration:none;line-height:1.1}
+button.act.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.act.pri:hover{background:#174a83;color:#fff}
+.frame-box{position:relative;flex:1;min-height:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(20,40,70,.05)}
+iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.empty{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;text-align:center;background:#fff}
+.empty.show{display:flex}
+.empty .ic{font-size:30px}
+.empty h3{font-size:15.5px}
+.empty p{font-size:13px;color:var(--ink2);line-height:1.7;max-width:460px}
+.empty .near{margin-top:6px;font-size:12.5px;color:var(--blue);cursor:pointer;text-decoration:underline}
+.tip{margin-top:8px;font-size:11.5px;color:var(--ink2);line-height:1.6}
+.tip b{color:var(--ink)}
+.note{font-size:12.5px;color:var(--ink2);line-height:1.55;margin:-2px 0 8px;padding-left:9px;border-left:3px solid #cfe0f2}
+.note:empty{display:none}
+.legend{display:flex;gap:10px;font-size:11px;color:var(--ink2);padding:0 14px 8px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:1px}
+@media (max-width:760px){
+  .wrap{flex-direction:column;height:auto}
+  .side{width:100%;flex:none;max-height:44vh;border-right:0;border-bottom:1px solid var(--line)}
+  .stage{padding:10px}
+  .frame-box{min-height:58vh}
+  .top .stat{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">初中物理 · 仿真实验</div>
+  <div class="sub">人教版 2024 · 一个实验一个仿真 · 直接套用 PhET 官方中文仿真</div>
+  <div class="stat">目录 <b>84</b> 条 ／ PhET 直连 <b id="cntD">0</b> · 近邻 <b id="cntN">0</b> · 自制 <b id="cntX">0</b></div>
+</header>
+<div class="wrap">
+  <aside class="side">
+    <div class="side-head">教材目录 <span>点一条 → 右侧即开</span></div>
+    <div id="list"></div>
+  </aside>
+  <main class="stage">
+    <div class="bar">
+      <div class="t"><span class="crumb" id="crumb">—</span><strong id="title">选一条实验开始</strong></div>
+      <div class="acts">
+        <a class="act" id="home" href="./index.html">← 目录</a>
+        <button class="act" id="btnNew" disabled>在 PhET 打开</button>
+        <button class="act" id="btnSnd" title="音效开关">🔊</button>
+        <button class="act pri" id="btnFs" disabled>放大看</button>
+      </div>
+    </div>
+    <div class="note" id="note"></div>
+    <div class="frame-box" id="box">
+      <iframe id="pv" title="仿真" allowfullscreen allow="fullscreen"></iframe>
+      <div class="empty show" id="empty">
+        <div class="ic">🧪</div>
+        <h3 id="eTitle">这个实验 PhET 没有现成的</h3>
+        <p id="eDesc">它在我们清单里标的是「自制」。</p>
+        <div class="near" id="eNear" style="display:none">用相近的仿真先看起来 →</div>
+      </div>
+    </div>
+    <div class="tip"><b>说明：</b>仿真内容为 PhET Interactive Simulations（University of Colorado Boulder，CC BY 4.0）中文版，页面仅做教材目录编排与内嵌。手机上如加载慢，点右上「在 PhET 打开」。</div>
+  </main>
+</div>
+<script>
+const SIMS = {
+ "sound-waves":"声波",
+ "states-of-matter":"物质状态",
+ "bending-light":"光的折射与反射",
+ "geometric-optics":"几何光学",
+ "geometric-optics-basics":"几何光学基础",
+ "color-vision":"颜色视觉",
+ "density":"密度",
+ "forces-and-motion-basics":"力和运动：基础",
+ "hookes-law":"胡克定律",
+ "masses-and-springs":"质量与弹簧",
+ "gravity-force-lab":"重力实验室",
+ "gravity-and-orbits":"重力与轨道",
+ "under-pressure":"压强之下",
+ "energy-skate-park":"能量滑板公园",
+ "balancing-act":"平衡游戏",
+ "energy-forms-and-changes":"能量的形式与转换",
+ "balloons-and-static-electricity":"气球和静电",
+ "circuit-construction-kit-dc":"电路组装套件：直流",
+ "circuit-construction-kit-ac":"电路组装套件：交流",
+ "resistance-in-a-wire":"导线电阻",
+ "ohms-law":"欧姆定律",
+ "magnet-and-compass":"磁铁和指南针",
+ "magnets-and-electromagnets":"磁铁和电磁铁",
+ "faradays-law":"法拉第定律",
+ "generator":"发电机"
+};
+// 册, 章, 节, 实验名, 仿真slug | null, 匹配度 d=直接 n=近邻 x=无, 提示
+const DATA=[
+["八上","第一章 机械运动","第1节 长度和时间的测量","量一量：刻度尺与停表",null,"x","PhET 没有刻度尺读数仿真，这一条得自制。"],
+["八上","第一章 机械运动","第2节 运动的描述","谁在动：切换参照物","forces-and-motion-basics","n","用 Motion 屏看运动和位置，讲参照物时当动态图用。"],
+["八上","第一章 机械运动","第3节 运动的快慢","赛跑计时：比快慢","forces-and-motion-basics","n","Motion 屏可看速度与位置变化，配 v-t 图像讲。"],
+["八上","第一章 机械运动","第4节 速度的测量","斜面小车测平均速度",null,"x","需要计时＋测距的自制仿真。"],
+["八上","第二章 声现象","第1节 声音的产生与传播","敲音叉与真空罩","sound-waves","d","声波屏可看振动产生波、介质传播。"],
+["八上","第二章 声现象","第2节 声音的特性","调音台：看波形听声音","sound-waves","d","频率＝音调、振幅＝响度，正是它。"],
+["八上","第二章 声现象","第3节 声的利用","回声定位：蝙蝠与声呐","sound-waves","n","可看波的传播与反射，回声要老师口头补。"],
+["八上","第二章 声现象","第4节 噪声的危害和控制","分贝计与控制噪声",null,"x","PhET 无分贝计，自制。"],
+["八上","第三章 物态变化","第1节 温度","自制温度计",null,"x","无温度计读数仿真，自制。"],
+["八上","第三章 物态变化","第2节 熔化和凝固","给冰加热：画熔化曲线","states-of-matter","d","三相转换＋温度，画熔化平台直接可用。"],
+["八上","第三章 物态变化","第3节 汽化和液化","烧水：沸腾曲线与液化","states-of-matter","d","加压/减压看相变，讲沸点随气压变。"],
+["八上","第三章 物态变化","第4节 升华和凝华","碘的变身","states-of-matter","n","能看固气直接转换，碘的颜色要口头说。"],
+["八上","第四章 光现象","第1节 光的直线传播","小孔成像与影子",null,"x","PhET 无小孔成像，自制。"],
+["八上","第四章 光现象","第2节 光的反射","转动入射光线找反射角","bending-light","d","入射角反射角可量，镜面/漫反射都有。"],
+["八上","第四章 光现象","第3节 平面镜成像","照镜子：找像的位置","geometric-optics","n","几何光学里能看镜面反射与虚像位置。"],
+["八上","第四章 光现象","第4节 光的折射","筷子折断与叉鱼","bending-light","d","换介质看折射角，教材首选。"],
+["八上","第四章 光现象","第5节 光的色散","三棱镜与光的三原色","color-vision","n","三原色合成白光它是强项，三棱镜色散要口头补。"],
+["八上","第五章 透镜及其应用","第1节 透镜","光路穿过透镜","geometric-optics","d","凸凹透镜、焦点、平行光全有。"],
+["八上","第五章 透镜及其应用","第2节 生活中的透镜","换个镜头看世界","geometric-optics","n","换物距看像的大小正倒，对应三种镜头。"],
+["八上","第五章 透镜及其应用","第3节 凸透镜成像的规律","凸透镜成像实验台","geometric-optics","d","拖物体改物距，像距和像的性质实时变。"],
+["八上","第五章 透镜及其应用","第4节 眼睛和眼镜","近视眼与眼镜","geometric-optics","n","用透镜组合模拟矫正，足够讲清。"],
+["八上","第五章 透镜及其应用","第5节 跨学科实践：制作望远镜","两片镜片做望远镜","geometric-optics","n","两镜组合看放大，做手工另说。"],
+["八上","第六章 质量与密度","第1节 质量","托盘天平称一称","density","n","讲质量与体积关系顺手，天平读数要自制。"],
+["八上","第六章 质量与密度","第2节 密度","同体积不同物质","density","d","换材料看质量，m-V 直线，核心一致。"],
+["八上","第六章 质量与密度","第3节 测量液体和固体的密度","测小石块的密度","density","n","可算密度，排水法步骤要口头补。"],
+["八上","第六章 质量与密度","第4节 密度的应用","这块是纯金吗","density","n","查密度表辨真假，直接套。"],
+["八下","第七章 力","第1节 力","推箱子：力的大小方向作用点","forces-and-motion-basics","d","箭头调力，看形变和运动。"],
+["八下","第七章 力","第2节 弹力","拉弹簧看伸长","hookes-law","d","F-x 成正比，超量程失效，它本行。"],
+["八下","第七章 力","第3节 重力","不同星球上的重力","gravity-force-lab","n","万有引力屏可改质量看引力，g 值要口头给。"],
+["八下","第八章 运动和力","第1节 牛顿第一定律","伽利略斜面：越光滑越远","forces-and-motion-basics","n","摩擦可调，看滑行远近，推理理想情况。"],
+["八下","第八章 运动和力","第2节 二力平衡","拔河与平衡","forces-and-motion-basics","d","两个力调大小方向，看是否静止。"],
+["八下","第八章 运动和力","第3节 摩擦力","推木块：加压力换表面","forces-and-motion-basics","d","摩擦、质量、施力全可调。"],
+["八下","第八章 运动和力","第4节 同一直线上二力的合成","两个力合成一个","forces-and-motion-basics","n","同时施两个力看合效果，方向可反。"],
+["八下","第九章 压强","第1节 压强","钉子与雪地","under-pressure","n","压强概念可从它引，钉子雪地要自制。"],
+["八下","第九章 压强","第2节 液体的压强","潜水艇下潜","under-pressure","d","p=ρgh，深度和密度都能调。"],
+["八下","第九章 压强","第3节 大气压强","托里拆利与吸盘","under-pressure","n","能看气压与抽水，水银柱要自制。"],
+["八下","第九章 压强","第4节 跨学科实践：制作简易活塞式抽水机","活塞抽水机","under-pressure","n","抽水屏可演示大气压推水。"],
+["八下","第九章 压强","第5节 流体压强与流速的关系","机翼为什么能飞","under-pressure","n","PhET 的流体仿真已下线，先用它讲压强。"],
+["八下","第十章 浮力","第1节 浮力","水中物体受什么力",null,"x","PhET 现无浮力仿真，这一章 4 条都要自制。"],
+["八下","第十章 浮力","第2节 阿基米德原理","称重法与排开液体",null,"x","自制：测力计＋溢水杯＋排开液体称重。"],
+["八下","第十章 浮力","第3节 物体的浮沉条件及应用","潜艇与密度计",null,"x","自制：改物体/液体密度看上浮下沉。"],
+["八下","第十章 浮力","第4节 跨学科实践：制作微型密度计","做一支密度计",null,"x","自制：配重与吸管粗细，刻度上疏下密。"],
+["八下","第十一章 功和机械能","第1节 功","推箱子做功了吗",null,"x","自制：有力无距离、垂直不做功的对比。"],
+["八下","第十一章 功和机械能","第2节 功率","谁上楼更快",null,"x","自制：功与时间的比值。"],
+["八下","第十一章 功和机械能","第3节 动能和势能","滚下的小球","energy-skate-park","n","改高度质量看速度与能量条，思路一致。"],
+["八下","第十一章 功和机械能","第4节 机械能及其转化","过山车与摆球","energy-skate-park","d","动能势能互转＋摩擦损耗，正是它。"],
+["八下","第十二章 简单机械","第1节 杠杆","撬石头：找平衡","balancing-act","d","F1l1=F2l2，拖重物和距离找平衡。"],
+["八下","第十二章 简单机械","第2节 跨学科实践：制作简易杆秤","做一杆秤","balancing-act","n","可讲刻度和力矩，做秤要动手。"],
+["八下","第十二章 简单机械","第3节 滑轮","吊起重物","balancing-act","n","PhET 无滑轮组，定/动滑轮得自制。"],
+["八下","第十二章 简单机械","第4节 机械效率","斜面与滑轮组的效率",null,"x","自制：有用功/总功/效率三段数据。"],
+["九全","第十三章 内能","第1节 热量 比热容","加热水和油","energy-forms-and-changes","n","能量转换屏可看加热升温，比热容对比要自制。"],
+["九全","第十三章 内能","第2节 分子动理论的初步知识","把墨水滴进水里","states-of-matter","d","分子模型＋温度，扩散快慢一目了然。"],
+["九全","第十三章 内能","第3节 内能","搓手与加热","energy-forms-and-changes","n","做功与热传递都能演示。"],
+["九全","第十四章 内能的利用","第1节 能量的转化与守恒","能量去哪了","energy-forms-and-changes","d","搭能量链看总量守恒。"],
+["九全","第十四章 内能的利用","第2节 热机","拆一台内燃机",null,"x","PhET 无四冲程动画，自制。"],
+["九全","第十四章 内能的利用","第3节 热机的效率","烧油算效率",null,"x","自制：输入热值→输出功。"],
+["九全","第十五章 电流和电路","第1节 两种电荷","摩擦起电与验电器","balloons-and-static-electricity","d","摩擦气球吸墙、电荷转移，正合适。"],
+["九全","第十五章 电流和电路","第2节 电流和电路","点亮第一只灯泡","circuit-construction-kit-dc","d","电池导线开关灯泡随便连，断路短路都能试。"],
+["九全","第十五章 电流和电路","第3节 串联电路和并联电路","两灯泡怎么接","circuit-construction-kit-dc","d","拆一只灯看另一只，串并联差别一眼看出。"],
+["九全","第十五章 电流和电路","第4节 电流的测量","把电流表接对","circuit-construction-kit-dc","d","有电流表可串接，接错看指针反偏。"],
+["九全","第十五章 电流和电路","第5节 串、并联电路中电流的规律","测三个点的电流","circuit-construction-kit-dc","d","干路支路各放电流表，读数直接比。"],
+["九全","第十六章 电压 电阻","第1节 电压","测一节干电池的电压","circuit-construction-kit-dc","d","电压表并联读数，串几节看倍数。"],
+["九全","第十六章 电压 电阻","第2节 串、并联电路中电压的规律","测各段电压","circuit-construction-kit-dc","d","各处并表，比较总电压与分电压。"],
+["九全","第十六章 电压 电阻","第3节 电阻","换材料换长度","resistance-in-a-wire","d","改材料、长度、粗细，电阻值实时变。"],
+["九全","第十六章 电压 电阻","第4节 变阻器","调亮度","circuit-construction-kit-dc","n","可串可变电阻改亮度，滑片接法要口头讲。"],
+["九全","第十七章 欧姆定律","第1节 电流与电压和电阻的关系","两个变量分开测","ohms-law","d","调 U、R 看 I，控制变量天然分离。"],
+["九全","第十七章 欧姆定律","第2节 欧姆定律","算一算电流","ohms-law","d","公式与实测对得上。"],
+["九全","第十七章 欧姆定律","第3节 电阻的测量","测未知电阻","circuit-construction-kit-dc","d","伏安法接线读表算阻值，多次测量。"],
+["九全","第十七章 欧姆定律","第4节 欧姆定律在串、并联电路中的应用","两个电阻合起来是多少","circuit-construction-kit-dc","n","搭电路量总电流推等效电阻，公式要板书。"],
+["九全","第十八章 电功率","第1节 电能 电功","看电表走字","circuit-construction-kit-dc","n","可看功率大小，电能表走字要自制。"],
+["九全","第十八章 电功率","第2节 电功率","灯泡的功率","circuit-construction-kit-dc","d","改电压看亮度与功率，超额定会烧。"],
+["九全","第十八章 电功率","第3节 测量小灯泡的电功率","测小灯泡额定功率","circuit-construction-kit-dc","d","调到额定电压读电流算功率。"],
+["九全","第十八章 电功率","第4节 焦耳定律","谁更烫","circuit-construction-kit-dc","n","改电流电阻看发热，Q=I²Rt 要自制算。"],
+["九全","第十九章 生活用电","第1节 家庭电路","装一个家庭电路","circuit-construction-kit-dc","n","能接火零地线，家用配电箱样式要自制。"],
+["九全","第十九章 生活用电","第2节 家庭电路中电流过大的原因","为什么跳闸","circuit-construction-kit-dc","n","加负载/短路看总电流飙升，保险丝要自制。"],
+["九全","第十九章 生活用电","第3节 安全用电","哪种情况会触电",null,"x","自制：触电场景判断＋电流路径。"],
+["九全","第二十章 电与磁","第1节 磁现象 磁场","铁屑看磁场","magnet-and-compass","d","指南针＋条形磁铁，磁感线走向直接看。"],
+["九全","第二十章 电与磁","第2节 电生磁","电流周围有磁场","magnets-and-electromagnets","d","通电导线、线圈吸铁，改电流方向磁场反向。"],
+["九全","第二十章 电与磁","第3节 电磁铁 电磁继电器","做一个电磁铁","magnets-and-electromagnets","d","改匝数和电流看磁性强弱。"],
+["九全","第二十章 电与磁","第4节 电动机","让线圈转起来","magnets-and-electromagnets","n","磁场中通电导体受力，换向器要自制。"],
+["九全","第二十章 电与磁","第5节 磁生电","摇一摇发电","faradays-law","d","移磁铁看感应电流，方向大小都变。"],
+["九全","第二十一章 电磁波及其应用","全章","调频收音机",null,"x","PhET 无电磁波仿真，自制。"],
+["九全","第二十二章 能源与可持续发展","第1节 能源利用的现状和面临的挑战","能源从哪里来",null,"x","自制：能源卡片分类。"],
+["九全","第二十二章 能源与可持续发展","第2节 新能源的发展","给小镇供电",null,"x","自制：多约束供电沙盒。"]
+];
+const base=s=>"https://phet.colorado.edu/sims/html/"+s+"/latest/"+s+"_zh_CN.html";
+/* 音效（全部现场合成，不加载音频文件） */
+const Snd=(()=>{
+  let ctx=null,on=localStorage.getItem("snd")!=="0";
+  function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx;}
+  function tone(f,dur,type,vol,to,delay){
+    if(!on)return;const c=ac(),t0=c.currentTime+(delay||0);
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(f,t0);
+    if(to)o.frequency.exponentialRampToValueAtTime(to,t0+dur);
+    g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(vol||0.05,t0+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g).connect(c.destination);o.start(t0);o.stop(t0+dur+0.03);
+  }
+  function noise(dur,vol,freq){
+    if(!on)return;const c=ac(),t0=c.currentTime,len=Math.max(1,Math.floor(c.sampleRate*dur));
+    const buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=c.createBufferSource();src.buffer=buf;
+    const bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.value=freq||900;
+    const g=c.createGain();g.gain.value=vol||0.12;
+    src.connect(bp).connect(g).connect(c.destination);src.start(t0);
+  }
+  return{
+    toggle(){on=!on;localStorage.setItem("snd",on?"1":"0");if(on){ac();tone(880,0.08,"triangle",0.05);}return on;},
+    get on(){return on;},
+    click(){tone(720,0.06,"triangle",0.045);},
+    fail(){tone(210,0.14,"sawtooth",0.045);},
+    open(){tone(620,0.08,"sine",0.045);tone(930,0.09,"sine",0.045,0.07);tone(1240,0.15,"sine",0.04,0.15);},
+    noise
+  };
+})();
+const listEl=document.getElementById("list"),pv=document.getElementById("pv"),
+ crumbEl=document.getElementById("crumb"),titleEl=document.getElementById("title"),
+ emptyEl=document.getElementById("empty"),btnNew=document.getElementById("btnNew"),
+ btnFs=document.getElementById("btnFs"),box=document.getElementById("box");
+let cur=-1;
+
+function badge(m){
+  if(m==="d")return '<span class="badge b-d">PhET 直连</span>';
+  if(m==="n")return '<span class="badge b-n">近邻</span>';
+  return '<span class="badge b-x">自制</span>';
+}
+let lastBook="",lastChap="";
+DATA.forEach((d,i)=>{
+  if(d[0]!==lastBook){lastBook=d[0];
+    const b=document.createElement("div");b.className="book";b.textContent=d[0]+"册";listEl.appendChild(b);lastChap="";}
+  if(d[1]!==lastChap){lastChap=d[1];
+    const c=document.createElement("div");c.className="chap";c.textContent=d[1];listEl.appendChild(c);}
+  const btn=document.createElement("button");
+  btn.className="row";btn.dataset.i=i;
+  btn.innerHTML='<span class="no">'+(i+1)+'</span><span class="txt"><span class="sec">'+d[2]+'</span><span class="nm">'+d[3]+'</span></span>'+badge(d[5]);
+  btn.onclick=()=>{(DATA[i][4]&&DATA[i][5]!=="x")?Snd.open():Snd.click();select(i);};
+  listEl.appendChild(btn);
+});
+document.getElementById("cntD").textContent=DATA.filter(d=>d[5]==="d").length;
+document.getElementById("cntN").textContent=DATA.filter(d=>d[5]==="n").length;
+document.getElementById("cntX").textContent=DATA.filter(d=>d[5]==="x").length;
+
+function select(i){
+  if(cur>=0){const p=listEl.querySelector('.row[data-i="'+cur+'"]');if(p)p.classList.remove("on");}
+  cur=i;const d=DATA[i];
+  const el=listEl.querySelector('.row[data-i="'+i+'"]');if(el){el.classList.add("on");el.scrollIntoView({block:"nearest"});}
+  crumbEl.textContent=d[0]+"册 · "+d[1]+" · "+d[2];
+  titleEl.textContent=d[3]+(d[4]?"（PhET："+SIMS[d[4]]+"）":"");
+  document.getElementById("note").textContent=d[6]||"";
+  if(d[4]&&d[5]!=="x"){
+    emptyEl.classList.remove("show");pv.style.display="block";
+    pv.src=base(d[4]);
+    btnNew.disabled=false;btnFs.disabled=false;
+    btnNew.onclick=()=>window.open(base(d[4]),"_blank");
+  }else{
+    pv.src="about:blank";pv.style.display="none";
+    emptyEl.classList.add("show");
+    document.getElementById("eTitle").textContent="这个实验 PhET 没有现成的";
+    document.getElementById("eDesc").innerHTML=(d[6]||"清单里标的是自制。")+"<br>要做的话，我们按教材一节一页自己搭，交互和读数都能对上教材。";
+    btnNew.disabled=true;btnFs.disabled=true;
+  }
+}
+btnFs.onclick=()=>{const e=box;if(!document.fullscreenElement){e.requestFullscreen&&e.requestFullscreen();}else{document.exitFullscreen();}};
+const btnSnd=document.getElementById("btnSnd");
+const homeEl=document.getElementById("home");
+if(/doubao\.link|feishu\.link/.test(location.hostname))homeEl.href="https://4me6fs54bptty.doubao.link/app/app_17m9ej95kf6/";
+btnSnd.textContent=Snd.on?"🔊":"🔇";
+btnSnd.onclick=()=>{btnSnd.textContent=Snd.toggle()?"🔊":"🔇";};
+// 支持从总目录深链接：#12 直接打开第 12 条
+const mi=(location.hash||"").match(/^#(\d+)/);
+if(mi&&+mi[1]>=1&&+mi[1]<=DATA.length){select(+mi[1]-1);}
+else{const first=DATA.findIndex(d=>d[5]==="d");select(first>=0?first:0);}
+</script>
+</body>
+</html>
