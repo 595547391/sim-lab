@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>初中化学 · 仿真实验（九上 第1批）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#16202e;--ink2:#5a6b80;--line:#e2e8f0;--bg:#f4f6fa;--blue:#1f5fa8;--blue2:#2f80d8;
+--green:#178a5a;--amber:#b4761a;--gray:#8b98a8;--red:#c0392b}
+html,body{height:100%}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.top{background:linear-gradient(120deg,#3f2a63,#5a3a8f 55%,#7a52b8);color:#fff;padding:14px 20px 13px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.top .brand{font-size:18px;font-weight:700;letter-spacing:.4px}
+.top .sub{font-size:12.5px;opacity:.85}
+.top .stat{margin-left:auto;font-size:12.5px;opacity:.92}
+.top .stat b{font-size:15px}
+.wrap{display:flex;height:calc(100% - 54px);min-height:0}
+.side{width:326px;flex:0 0 326px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side-head{padding:10px 14px;font-size:12.5px;color:var(--ink2);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;background:#fbfcfe}
+.side-head span{font-size:11.5px;color:var(--gray)}
+#list{overflow:auto;padding:6px 0 40px;flex:1}
+.book{padding:8px 14px 4px;font-size:11.5px;font-weight:700;color:#5a3a8f;letter-spacing:1px;background:#f8f6fc;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}
+.chap{padding:9px 14px 5px;font-size:12.5px;font-weight:700;border-top:1px dashed #eef2f7}
+.chap:first-of-type{border-top:0}
+.row{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:7px 14px 7px 18px;cursor:pointer;font:inherit;color:inherit;border-left:3px solid transparent}
+.row:hover{background:#f6f2fd}
+.row.on{background:#efe7fb;border-left-color:#7a52b8}
+.row .no{font-size:11px;color:var(--gray);min-width:18px;padding-top:2px}
+.row .txt{flex:1;min-width:0}
+.row .nm{font-size:13px;line-height:1.35;display:block}
+.row .sec{font-size:11px;color:var(--ink2);line-height:1.4}
+.badge{font-size:10.5px;padding:1px 6px;border-radius:20px;white-space:nowrap;flex:0 0 auto;margin-top:2px;border:1px solid}
+.b-own{color:#6b3fa0;border-color:#dccdf2;background:#f6f0fd}
+.b-d{color:var(--green);border-color:#b6e0cb;background:#eef9f3}
+.b-n{color:var(--amber);border-color:#ecd7ab;background:#fdf7ea}
+.b-x{color:var(--gray);border-color:#dfe5ec;background:#f6f8fa}
+.stage{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 14px 10px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}
+.bar .t{min-width:0}
+.bar .crumb{font-size:11.5px;color:var(--ink2);display:block;margin-bottom:2px}
+.bar strong{font-size:16px}
+.acts{display:flex;gap:8px}
+button.act{font:inherit;font-size:12.5px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.act:hover{border-color:var(--blue2);color:var(--blue2)}
+button.act:disabled{opacity:.45;cursor:not-allowed}
+a.act{display:inline-flex;align-items:center;text-decoration:none;line-height:1.1}
+button.act.pri{background:#5a3a8f;border-color:#5a3a8f;color:#fff}
+button.act.pri:hover{background:#482e73;color:#fff}
+.note{font-size:12.5px;color:var(--ink2);line-height:1.55;margin:-2px 0 8px;padding-left:9px;border-left:3px solid #d9cbef}
+.note:empty{display:none}
+.frame-box{position:relative;flex:1;min-height:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(20,40,70,.05)}
+iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.view{position:absolute;inset:0;display:none;overflow:auto}
+.view.show{display:block}
+/* 判变化 */
+.quiz{padding:18px 20px 24px;max-width:720px;margin:0 auto}
+.quiz .q-top{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:10px}
+.quiz .q-card{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fcfdff}
+.quiz .ph{font-size:17px;line-height:1.7;margin-bottom:16px}
+.quiz .ph em{font-style:normal;color:#5a3a8f;font-weight:700}
+.quiz .opts{display:flex;gap:10px;flex-wrap:wrap}
+.quiz .opts button{font:inherit;font-size:14px;padding:10px 22px;border-radius:10px;border:1px solid #cfd8e3;background:#fff;cursor:pointer}
+.quiz .opts button:hover{border-color:#7a52b8;color:#5a3a8f}
+.quiz .fb{margin-top:14px;font-size:13.5px;line-height:1.7;display:none}
+.quiz .fb.ok{display:block;color:var(--green)}
+.quiz .fb.no{display:block;color:var(--red)}
+.quiz .fb b{color:var(--ink)}
+.quiz .progress{height:6px;background:#eceff4;border-radius:6px;overflow:hidden;margin:14px 0 0}
+.quiz .progress i{display:block;height:100%;background:#7a52b8;width:0;transition:width .25s}
+.quiz .foot{margin-top:14px;display:flex;justify-content:space-between;align-items:center}
+.quiz .score{font-size:13px;color:var(--ink2)}
+/* 红磷 */
+.lab{padding:14px 16px 18px;display:flex;gap:16px;flex-wrap:wrap;height:100%}
+.lab .cv{flex:1 1 380px;min-width:300px;min-height:330px;position:relative}
+.lab canvas{width:100%;height:100%;display:block}
+.panel{flex:0 0 240px;display:flex;flex-direction:column;gap:10px}
+.panel h4{font-size:12.5px;color:var(--ink2);font-weight:600;letter-spacing:.5px}
+.readout{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fcfdff;font-size:12.5px;line-height:1.8}
+.readout b{font-size:19px;color:#5a3a8f}
+.sw{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;user-select:none}
+.sw input{width:16px;height:16px;accent-color:#7a52b8}
+.msg{border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.65;border:1px solid var(--line);background:#fcfdff;color:var(--ink2);min-height:74px}
+.msg.warn{border-color:#f0d9b5;background:#fdf9f1;color:#8a5a13}
+.msg.good{border-color:#b6e0cb;background:#f2fbf6;color:#116b46}
+.todo{padding:28px;text-align:center;max-width:560px;margin:0 auto}
+.todo .ic{font-size:32px}
+.todo h3{font-size:16px;margin:10px 0 8px}
+.todo p{font-size:13px;color:var(--ink2);line-height:1.75}
+.tip{margin-top:8px;font-size:11.5px;color:var(--ink2);line-height:1.6}
+.tip b{color:var(--ink)}
+@media (max-width:760px){
+  .wrap{flex-direction:column;height:auto}
+  .side{width:100%;flex:none;max-height:40vh;border-right:0;border-bottom:1px solid var(--line)}
+  .stage{padding:10px}
+  .frame-box{min-height:70vh}
+  .lab .cv{min-height:240px}
+  .panel{flex:1 1 100%}
+  .top .stat{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">初中化学 · 仿真实验</div>
+  <div class="sub">人教版 2024 · 九上 前三单元（第 1 批）· 一个课题一个仿真</div>
+  <div class="stat">本批 <b>9</b> 条 ／ 已能玩 <b>5</b> · 待做 <b>4</b></div>
+</header>
+<div class="wrap">
+  <aside class="side">
+    <div class="side-head">教材目录 <span>点一条 → 右侧即用</span></div>
+    <div id="list"></div>
+  </aside>
+  <main class="stage">
+    <div class="bar">
+      <div class="t"><span class="crumb" id="crumb">—</span><strong id="title">选一条开始</strong></div>
+      <div class="acts">
+        <a class="act" id="home" href="./index.html">← 目录</a>
+        <button class="act" id="btnNew" disabled>在 PhET 打开</button>
+        <button class="act" id="btnSnd" title="音效开关">🔊</button>
+        <button class="act pri" id="btnFs" disabled>放大看</button>
+      </div>
+    </div>
+    <div class="note" id="note"></div>
+    <div class="frame-box" id="box">
+      <iframe id="pv" class="view" title="仿真" allowfullscreen allow="fullscreen"></iframe>
+
+      <!-- ===== 自制仿真：物质的变化和性质（判变化） ===== -->
+      <div class="view" id="vQuiz">
+        <div class="quiz">
+          <div class="q-top"><span id="qIdx">第 1 / 10 题</span><span id="qType">判断：物理变化 还是 化学变化</span></div>
+          <div class="q-card">
+            <div class="ph" id="qText"></div>
+            <div class="opts" id="qOpts">
+              <button data-a="0">物理变化</button>
+              <button data-a="1">化学变化</button>
+            </div>
+            <div class="fb" id="qFb"></div>
+          </div>
+          <div class="progress"><i id="qBar"></i></div>
+          <div class="foot"><span class="score" id="qScore">答对 0 ／ 已答 0</span>
+            <button class="act" id="qNext" disabled>下一题 →</button></div>
+        </div>
+      </div>
+
+      <!-- ===== 自制仿真：红磷燃烧测氧气含量 ===== -->
+      <div class="view" id="vRP">
+        <div class="lab">
+          <div class="cv"><canvas id="cvRP"></canvas></div>
+          <div class="panel">
+            <h4>操作</h4>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="act pri" id="rpLight">点燃红磷</button>
+              <button class="act" id="rpReset">重置</button>
+            </div>
+            <h4>这些操作会影响结果</h4>
+            <label class="sw"><input type="checkbox" id="rpLeak">装置漏气</label>
+            <label class="sw"><input type="checkbox" id="rpShort">红磷量不足</label>
+            <label class="sw"><input type="checkbox" id="rpHot">没冷却就打开止水夹</label>
+            <h4>读数</h4>
+            <div class="readout">水面上升了空气体积的 <b id="rpVal">0.0</b>%</div>
+            <div class="msg" id="rpMsg">瓶里现在只装了空气和少量水。点「点燃红磷」，等它烧完、瓶子凉下来再看水位。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 待做 ===== -->
+      <div class="view" id="vTodo">
+        <div class="todo">
+          <div class="ic">🧪</div>
+          <h3 id="tTitle">这一条还没做</h3>
+          <p id="tDesc"></p>
+        </div>
+      </div>
+    </div>
+    <div class="tip"><b>说明：</b>标「自制」的两条是本页自己写的仿真，交互和读数按教材口径做的；标 PhET 的是官方中文仿真内嵌（CC BY 4.0）。九下四个单元留到下一批。</div>
+  </main>
+</div>
+<script>
+const SIMS={"states-of-matter":"物质状态","build-an-atom":"搭建原子","ph-scale":"pH 标尺","acid-base-solutions":"酸碱溶液","balancing-chemical-equations":"化学方程式配平","molecules-and-light":"分子与光","concentration":"浓度"};
+const base=s=>"https://phet.colorado.edu/sims/html/"+s+"/latest/"+s+"_zh_CN.html";
+/* 音效（全部现场合成，不加载音频文件） */
+const Snd=(()=>{
+  let ctx=null,on=localStorage.getItem("snd")!=="0";
+  function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx;}
+  function tone(f,dur,type,vol,to,delay){
+    if(!on)return;const c=ac(),t0=c.currentTime+(delay||0);
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(f,t0);
+    if(to)o.frequency.exponentialRampToValueAtTime(to,t0+dur);
+    g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(vol||0.05,t0+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g).connect(c.destination);o.start(t0);o.stop(t0+dur+0.03);
+  }
+  function noise(dur,vol,freq){
+    if(!on)return;const c=ac(),t0=c.currentTime,len=Math.max(1,Math.floor(c.sampleRate*dur));
+    const buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=c.createBufferSource();src.buffer=buf;
+    const bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.value=freq||900;
+    const g=c.createGain();g.gain.value=vol||0.12;
+    src.connect(bp).connect(g).connect(c.destination);src.start(t0);
+  }
+  return{
+    toggle(){on=!on;localStorage.setItem("snd",on?"1":"0");if(on){ac();tone(880,0.08,"triangle",0.05);}return on;},
+    get on(){return on;},
+    click(){tone(720,0.06,"triangle",0.045);},
+    open(){tone(620,0.08,"sine",0.045);tone(930,0.09,"sine",0.045,0.07);tone(1240,0.15,"sine",0.04,0.15);},
+    good(){tone(880,0.09,"sine",0.055);tone(1320,0.14,"sine",0.05,0.08);},
+    bad(){tone(220,0.18,"sawtooth",0.045);},
+    burn(){noise(0.7,0.12,1500);tone(85,0.55,"sine",0.045);},
+    done(){tone(660,0.1,"triangle",0.05);tone(880,0.1,"triangle",0.05,0.1);tone(1320,0.22,"triangle",0.05,0.2);},
+    noise
+  };
+})();
+
+// 册, 单元, 课题, 实验名, 类型(phet|quiz|rp|todo), slug, 提示, 待做说明
+const DATA=[
+["九上","第一单元 走进化学世界","课题1 物质的变化和性质","变了吗：判断变化类型","quiz",null,"10 张生活现象卡，只问一件事：有没有新物质生成。做完会给你错题口径。",""],
+["九上","第一单元 走进化学世界","课题2 化学实验与科学探究","规范操作：取用与加热","todo",null,"药品取用、加热、洗涤这些操作规范，适合做成拖拽纠错。","这条要做得能拖仪器、错操作会出后果（试管破裂、液体飞溅），比 PhET 现成的都细，排在下一条。"],
+["九上","第二单元 空气和氧气","课题1 我们周围的空气","红磷燃烧测氧气含量","rp",null,"点燃烧、看水位、再试三种做错的情况，水位会不一样——为什么会偏小，自己就能看出来。",""],
+["九上","第二单元 空气和氧气","课题2 氧气","把木炭放进氧气瓶","todo",null,"木炭、硫、铁丝在氧气里燃烧的现象差别很大，需要火焰与瓶内动画。","现象对比要真实（硫的蓝紫色火焰、铁丝火星四射），做成动画比做读数麻烦，排在红磷之后。"],
+["九上","第二单元 空气和氧气","课题3 制取氧气","加热高锰酸钾制氧气","todo",null,"装置组装＋排水法收集，试管口倾斜、先撤导管后熄灯这些顺序错不得。","这条是装置组装类，做出来相当于一个虚拟实验台，工作量最大，建议放到第二单元收尾时做。"],
+["九上","第二单元 空气和氧气","实验活动1 氧气的实验室制取与性质","氧气一条龙","todo",null,"把制取和性质串成一条流程，任一环节错就出后果。","等上面两条（红磷、氧气性质）都做完，把它们串起来就是这条，不单独做。"],
+["九上","第三单元 物质构成的奥秘","课题1 分子和原子","闻得到的气味","phet","states-of-matter","用它的固液气三态和粒子运动，讲温度越高扩散越快、气体分子间隔最大。",""],
+["九上","第三单元 物质构成的奥秘","课题2 原子结构","搭一个原子","phet","build-an-atom","拖质子、中子、电子组装，质子数一变元素就变，电荷数看离子符号——教材这一节它最对。",""],
+["九上","第三单元 物质构成的奥秘","课题3 元素","元素周期表寻宝","phet","build-an-atom","近邻：PhET 没有周期表，但它的元素面板能直接看到原子序数、质量数，配合板书讲周期与族。",""]
+];
+
+const listEl=document.getElementById("list"),pv=document.getElementById("pv"),
+ crumbEl=document.getElementById("crumb"),titleEl=document.getElementById("title"),
+ noteEl=document.getElementById("note"),btnNew=document.getElementById("btnNew"),
+ btnFs=document.getElementById("btnFs"),box=document.getElementById("box");
+const views={phet:pv,quiz:document.getElementById("vQuiz"),rp:document.getElementById("vRP"),todo:document.getElementById("vTodo")};
+let cur=-1;
+
+function badge(d){
+  if(d[4]==="phet")return (d[5]==="states-of-matter"||d[5]==="build-an-atom")? '<span class="badge b-d">PhET 直连</span>':'<span class="badge b-n">PhET 近邻</span>';
+  if(d[4]==="quiz"||d[4]==="rp")return '<span class="badge b-own">自制·能玩</span>';
+  return '<span class="badge b-x">待做</span>';
+}
+let lb="",lc="";
+DATA.forEach((d,i)=>{
+  if(d[0]!==lb){lb=d[0];const b=document.createElement("div");b.className="book";b.textContent=d[0]+"册";listEl.appendChild(b);lc="";}
+  if(d[1]!==lc){lc=d[1];const c=document.createElement("div");c.className="chap";c.textContent=d[1];listEl.appendChild(c);}
+  const btn=document.createElement("button");
+  btn.className="row";btn.dataset.i=i;
+  btn.innerHTML='<span class="no">'+(i+1)+'</span><span class="txt"><span class="sec">'+d[2]+'</span><span class="nm">'+d[3]+'</span></span>'+badge(d);
+  btn.onclick=()=>{d[0]==="九上"&&d[4]==="phet"?Snd.open():Snd.click();select(i);};
+  listEl.appendChild(btn);
+});
+
+function show(kind){
+  Object.keys(views).forEach(k=>views[k].classList.toggle("show",k===kind));
+}
+function select(i){
+  if(cur>=0){const p=listEl.querySelector('.row[data-i="'+cur+'"]');if(p)p.classList.remove("on");}
+  cur=i;const d=DATA[i];
+  const el=listEl.querySelector('.row[data-i="'+i+'"]');if(el){el.classList.add("on");el.scrollIntoView({block:"nearest"});}
+  crumbEl.textContent=d[1]+" · "+d[2];
+  titleEl.textContent=d[3]+(d[5]?"（PhET："+SIMS[d[5]]+"）":"");
+  noteEl.textContent=d[6]||"";
+  btnNew.disabled=true;btnFs.disabled=false;
+  if(d[4]==="phet"){
+    show("phet");pv.src=base(d[5]);
+    btnNew.disabled=false;btnNew.onclick=()=>window.open(base(d[5]),"_blank");
+    btnFs.onclick=()=>{if(!document.fullscreenElement)box.requestFullscreen&&box.requestFullscreen();else document.exitFullscreen();};
+  }else if(d[4]==="quiz"){
+    show("quiz");quiz.reset();
+    btnFs.onclick=()=>{if(!document.fullscreenElement)box.requestFullscreen&&box.requestFullscreen();else document.exitFullscreen();};
+  }else if(d[4]==="rp"){
+    show("rp");rp.reset();rp.resize();
+    btnFs.onclick=()=>{if(!document.fullscreenElement)box.requestFullscreen&&box.requestFullscreen();else document.exitFullscreen();};
+  }else{
+    show("todo");
+    document.getElementById("tTitle").textContent=d[3]+"：还没做";
+    document.getElementById("tDesc").textContent=d[7]||"这一条排在后面做。";
+    btnFs.disabled=true;
+  }
+}
+
+/* ================= 自制仿真 1：判变化 ================= */
+const quiz=(()=>{
+  const Q=[
+    ["水结成冰",0,"只是状态变了，冰和水都是 H₂O，没有新物质。"],
+    ["铁锅生锈",1,"铁变成了铁锈（主要成分 Fe₂O₃·xH₂O），有新物质。"],
+    ["酒精挥发",0,"酒精由液态变气态，跑到空气里去了，还是酒精。"],
+    ["木炭燃烧",1,"生成二氧化碳，还剩下灰烬，新物质出来了。"],
+    ["胆矾研碎",0,"只是块变小，还是那种蓝色固体。"],
+    ["食物变质发臭",1,"腐败产生了新物质，气味就是证据。"],
+    ["电灯发光发热",0,"钨丝通电发热，恢复后还是钨丝——发光发热不等于化学变化。"],
+    ["镁条燃烧发出耀眼白光",1,"生成白色氧化镁固体，是新物质。"],
+    ["蔗糖溶于水",0,"糖分子散到水里，把水蒸干还能拿回糖。"],
+    ["石灰水变浑浊",1,"二氧化碳和氢氧化钙反应生成了碳酸钙沉淀。"]
+  ];
+  let i=0,right=0,answered=0,locked=false;
+  const t=document.getElementById("qText"),fb=document.getElementById("qFb"),
+   idx=document.getElementById("qIdx"),sc=document.getElementById("qScore"),
+   bar=document.getElementById("qBar"),next=document.getElementById("qNext");
+  function render(){
+    locked=false;
+    t.innerHTML=Q[i][0];
+    fb.className="fb";fb.innerHTML="";
+    next.disabled=true;
+    idx.textContent="第 "+(i+1)+" / "+Q.length+" 题";
+    sc.textContent="答对 "+right+" ／ 已答 "+answered;
+    bar.style.width=(answered/Q.length*100)+"%";
+  }
+  document.getElementById("qOpts").addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b||locked)return;
+    locked=true;answered++;
+    const ok=+b.dataset.a===Q[i][1];
+    if(ok)right++;
+    ok?Snd.good():Snd.bad();
+    fb.className="fb "+(ok?"ok":"no");
+    fb.innerHTML=(ok?"✔ 对。":"✘ 它是"+(Q[i][1]?"化学变化":"物理变化")+"。")+"<br><b>为什么：</b>"+Q[i][2];
+    sc.textContent="答对 "+right+" ／ 已答 "+answered;
+    bar.style.width=(answered/Q.length*100)+"%";
+    next.disabled=false;
+    next.textContent=i===Q.length-1?"看成绩 →":"下一题 →";
+  });
+  next.addEventListener("click",()=>{
+    if(i===Q.length-1){
+      t.innerHTML="<em>做完了：答对 "+right+" / "+Q.length+" 题</em><br>"+(right>=9?"判变化的眼力已经够用——记住那条判据：看有没有新物质生成。":right>=7?"大体没问题，把错的那几题再看一遍，都是同一个判据没抓住。":"先别急着分，把「有没有新物质生成」这句话多念两遍，再回来重做一遍。");
+      fb.className="fb";fb.innerHTML="";
+      next.disabled=true;idx.textContent="完成";
+      return;
+    }
+    i++;render();
+  });
+  return {reset(){i=0;right=0;answered=0;render();}};
+})();
+
+/* ================= 自制仿真 2：红磷测氧气含量 ================= */
+const rp=(()=>{
+  const cv=document.getElementById("cvRP"),valEl=document.getElementById("rpVal"),
+   msgEl=document.getElementById("rpMsg"),btnLight=document.getElementById("rpLight");
+  const leak=document.getElementById("rpLeak"),short=document.getElementById("rpShort"),hot=document.getElementById("rpHot");
+  let W=0,H=0,dpr=1,raf=null;
+  const S={burn:0,burning:false,lit:false,water:0.10,target:0.10,smoke:0,done:false};
+
+  function resize(){
+    const r=cv.parentElement.getBoundingClientRect();
+    dpr=Math.min(devicePixelRatio||1,2);
+    W=Math.max(300,r.width);H=Math.max(280,r.height);
+    cv.width=W*dpr;cv.height=H*dpr;
+    cv.style.width=W+"px";cv.style.height=H+"px";
+    draw();
+  }
+  function targetFrac(){
+    // 空气约占瓶内 1 - 0.10 = 90%；氧气占空气 1/5 → 水位升 18%（教材说约 1/5）
+    let oxy=0.20;
+    if(short.checked)oxy-=0.055;
+    if(leak.checked)oxy-=0.06;
+    if(hot.checked)oxy-=0.045;
+    oxy=Math.max(0.04,oxy);
+    const air=1-0.10;
+    return 0.10+air*oxy;
+  }
+  function draw(){
+    const ctx=cv.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    // 背景
+    ctx.fillStyle="#fbfdff";ctx.fillRect(0,0,W,H);
+    const bx=W/2-96,bw=192,bh=Math.min(H-72,330),by=Math.max(18,(H-bh)/2-6);
+    // 瓶身
+    ctx.strokeStyle="#8fa7bf";ctx.lineWidth=3;
+    ctx.beginPath();ctx.roundRect(bx,by,bw,bh,10);ctx.stroke();
+    // 水
+    const wl=by+bh*(1-S.water);
+    const g=ctx.createLinearGradient(0,wl,0,by+bh);
+    g.addColorStop(0,"#bfe3f7");g.addColorStop(1,"#8ec9ea");
+    ctx.fillStyle=g;ctx.fillRect(bx+2,wl,bw-4,by+bh-wl);
+    ctx.strokeStyle="#5fa8d3";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(bx+2,wl);ctx.lineTo(bx+bw-2,wl);ctx.stroke();
+    // 空气区标注
+    ctx.fillStyle="#9aa9b8";ctx.font="12px sans-serif";ctx.textAlign="center";
+    if(S.burn===0)ctx.fillText("空气（O₂ 约占 1/5）",W/2,by+bh*0.35);
+    // 红磷
+    const px=W/2,py=by+bh-14;
+    ctx.fillStyle=short.checked?"#c98a6a":"#b5432f";
+    const pw=short.checked?20:40;
+    ctx.beginPath();ctx.moveTo(px-pw/2,py);ctx.lineTo(px+pw/2,py);ctx.lineTo(px,py-13);ctx.closePath();ctx.fill();
+    // 火焰
+    if(S.burning){
+      for(let k=0;k<7;k++){
+        const a=Math.random()*0.6+0.4;
+        ctx.fillStyle="rgba(255,"+(140+Math.random()*70|0)+",40,"+a*0.9+")";
+        const hh=18+Math.random()*22;
+        ctx.beginPath();
+        ctx.ellipse(px+(Math.random()-0.5)*26,py-14-hh/2,7+Math.random()*4,hh/2,0,0,7);
+        ctx.fill();
+      }
+    }
+    // 白烟
+    if(S.smoke>0){
+      for(let k=0;k<24;k++){
+        const a=Math.random()*0.16*S.smoke;
+        ctx.fillStyle="rgba(235,238,242,"+a+")";
+        ctx.beginPath();
+        ctx.arc(bx+20+Math.random()*(bw-40),by+30+Math.random()*(bh*0.6-S.smoke*10),10+Math.random()*16,0,7);
+        ctx.fill();
+      }
+    }
+    // 刻度
+    ctx.textAlign="left";ctx.fillStyle="#8b98a8";ctx.font="11px sans-serif";
+    for(let k=1;k<=5;k++){
+      const y=by+bh*(1-k*0.2);
+      ctx.strokeStyle="#e6edf5";ctx.beginPath();ctx.moveTo(bx+bw,y);ctx.lineTo(bx+bw+8,y);ctx.stroke();
+      ctx.fillText(k*20+"%",bx+bw+11,y+4);
+    }
+    // 水位读数线
+    ctx.strokeStyle="#2f80d8";ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(bx,wl);ctx.lineTo(bx-10,wl);ctx.stroke();ctx.setLineDash([]);
+  }
+  function pct(){return Math.round((S.water-0.10)/(1-0.10)*1000)/10;}
+
+  function tick(){
+    let live=false;
+    if(S.burning){
+      S.burn+=1/60;S.smoke=Math.min(1,S.smoke+0.03);
+      live=true;
+      if(S.burn>2.6){S.burning=false;S.lit=false;S.target=targetFrac();btnLight.disabled=false;btnLight.textContent="已燃尽，重新点燃";}
+    }
+    if(Math.abs(S.water-S.target)>0.0008){
+      S.water+=(S.target-S.water)*0.03;live=true;
+      valEl.textContent=pct().toFixed(1);
+    }
+    if(!S.lit){S.smoke*=0.985;if(S.smoke>0.01)live=true;}
+    draw();
+    if(!S.done&&!S.burning&&!S.lit&&Math.abs(S.water-S.target)<0.001&&S.burn>1){
+      S.done=true;explain();
+    }
+    return live;
+  }
+  function loop(){raf=tick()?requestAnimationFrame(loop):null;}
+  function kick(){if(!raf)raf=requestAnimationFrame(loop);}
+  window.__rp={S,tick,draw,explain,valEl};
+  function explain(){
+    const p=pct();
+    Snd.done();
+    const bad=[];
+    if(leak.checked)bad.push("装置漏气：外面空气进来了，瓶内气压提前回升，水进得少");
+    if(short.checked)bad.push("红磷不足：氧气没耗尽，剩下的氧还占着体积");
+    if(hot.checked)bad.push("没冷却就开夹：瓶内气体还热着，膨胀顶着水不让进");
+    msgEl.className="msg "+(bad.length?"warn":"good");
+    if(!bad.length){
+      msgEl.innerHTML="水面升到 <b>"+p+"%</b>，接近 1/5。这说明：<br>① 氧气约占空气体积的 1/5；<br>② 剩下的约 4/5 气体（主要是氮气）不能燃烧、也不支持燃烧。";
+    }else{
+      msgEl.innerHTML="只升到 <b>"+p+"%</b>，比 1/5 偏小。原因是：<br>"+bad.map((b,i)=>(i+1)+". "+b).join("<br>");
+    }
+  }
+  btnLight.addEventListener("click",()=>{
+    if(S.burning)return;
+    S.burning=true;S.lit=true;S.burn=0;S.done=false;
+    btnLight.disabled=true;btnLight.textContent="燃烧中…";Snd.burn();
+    msgEl.className="msg";msgEl.textContent="红磷在烧，冒出大量白烟。等它烧完、瓶子凉下来，再看水面停在哪。";
+    kick();
+  });
+  [leak,short,hot].forEach(el=>el.addEventListener("change",()=>{
+    if(!S.burning){reset();}
+  }));
+  document.getElementById("rpReset").addEventListener("click",()=>reset());
+  function reset(){
+    S.burn=0;S.burning=false;S.lit=false;S.smoke=0;S.done=false;S.water=0.10;S.target=0.10;
+    btnLight.disabled=false;btnLight.textContent="点燃红磷";
+    valEl.textContent="0.0";
+    msgEl.className="msg";
+    msgEl.textContent="瓶里现在只装了空气和少量水。点「点燃红磷」，等它烧完、瓶子凉下来再看水位。";
+    if(raf){cancelAnimationFrame(raf);raf=null;}
+    draw();
+  }
+  window.addEventListener("resize",()=>{if(cur>=0&&DATA[cur][4]==="rp")resize();});
+  return {reset,resize};
+})();
+
+// 默认打开第一条（支持 #3 这类深链接）
+const mi=(location.hash||"").match(/^#(\d+)/);
+select(mi&&+mi[1]>=1&&+mi[1]<=DATA.length?+mi[1]-1:0);
+const bSnd=document.getElementById("btnSnd");
+const homeEl=document.getElementById("home");
+if(/doubao\.link|feishu\.link/.test(location.hostname))homeEl.href="https://4me6fs54bptty.doubao.link/app/app_17m9ej95kf6/";
+bSnd.textContent=Snd.on?"🔊":"🔇";
+bSnd.onclick=()=>{bSnd.textContent=Snd.toggle()?"🔊":"🔇";};
+// 预览用：#rp 直接打开红磷并点燃；#rpfast 直接跑完
+if(location.hash==="#rp"){select(2);document.getElementById("rpLight").click();}
+if(location.hash==="#rpfast"){select(2);document.getElementById("rpLight").click();for(let k=0;k<700;k++){if(!window.__rp.tick())break;}}
+</script>
+</body>
+</html>
