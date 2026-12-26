@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff3dc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>初中生物 · 仿真实验（七上 第1批·火柴人版）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--ink:#3a332c;--ink2:#8b8074;--line:#f1e5d3;--bg:#fdf8ef;--card:#fffdf7;
+--green:#4fc3a1;--green2:#2f9d7d;--orange:#ffb25e;--coral:#ff8a80;--sky:#7ac7e3;--purple:#a78bfa;--yellow:#ffd97d}
+html,body{height:100%}
+body{font-family:-apple-system,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.top{background:linear-gradient(115deg,#ffe0a3,#ffc987 45%,#ffb98a);color:#4a3524;padding:13px 18px 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.top .brand{font-size:18.5px;font-weight:800;letter-spacing:.5px}
+.top .sub{font-size:12.5px;opacity:.72}
+.top .stat{margin-left:auto;font-size:12.5px;opacity:.85}
+.top .stat b{font-size:15px}
+.wrap{display:flex;height:calc(100% - 54px);min-height:0}
+.side{width:330px;flex:0 0 330px;background:var(--card);border-right:2px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side-head{padding:10px 14px;font-size:12.5px;color:var(--ink2);border-bottom:2px solid var(--line);display:flex;justify-content:space-between;background:#fff9ee}
+.side-head span{font-size:11.5px;color:#b3a696}
+#list{overflow:auto;padding:4px 0 40px;flex:1}
+.book{padding:8px 14px 4px;font-size:11.5px;font-weight:800;color:#c2762c;letter-spacing:1px;background:#fff4e0;position:sticky;top:0;z-index:2;border-bottom:2px solid var(--line)}
+.chap{padding:9px 14px 5px;font-size:12.5px;font-weight:800;border-top:1px dashed #f4e8d6}
+.chap:first-of-type{border-top:0}
+.row{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:8px 14px 8px 18px;cursor:pointer;font:inherit;color:inherit;border-left:4px solid transparent;border-radius:0 10px 10px 0}
+.row:hover{background:#fff7e9}
+.row.on{background:#fff0d6;border-left-color:var(--orange)}
+.row .no{font-size:11px;color:#b9ab99;min-width:18px;padding-top:2px}
+.row .txt{flex:1;min-width:0}
+.row .nm{font-size:13px;line-height:1.35;display:block;font-weight:600}
+.row .sec{font-size:11px;color:var(--ink2);line-height:1.4}
+.badge{font-size:10.5px;padding:2px 8px;border-radius:20px;white-space:nowrap;flex:0 0 auto;margin-top:2px;border:1.5px solid;font-weight:600}
+.b-own{color:#2f9d7d;border-color:#bfe9da;background:#effbf6}
+.b-x{color:#b3a696;border-color:#eee2d0;background:#fdf8ee}
+.stage{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 14px 10px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}
+.bar .t{min-width:0}
+.bar .crumb{font-size:11.5px;color:var(--ink2);display:block;margin-bottom:2px}
+.bar strong{font-size:16.5px}
+.acts{display:flex;gap:8px}
+button.act{font:inherit;font-size:12.5px;padding:7px 13px;border-radius:11px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-weight:600}
+button.act:hover{border-color:var(--orange);color:#c2762c}
+button.act:disabled{opacity:.4;cursor:not-allowed}
+a.act{display:inline-flex;align-items:center;text-decoration:none;line-height:1.1}
+button.act.pri{background:var(--green);border-color:var(--green);color:#fff}
+button.act.pri:hover{background:var(--green2);border-color:var(--green2);color:#fff}
+.note{font-size:12.5px;color:#6d6459;line-height:1.6;margin:-2px 0 8px;padding:7px 11px;border-left:4px solid #ffe0a3;background:#fffaf0;border-radius:0 10px 10px 0}
+.note:empty{display:none}
+.frame-box{position:relative;flex:1;min-height:0;background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(160,120,60,.07)}
+.view{position:absolute;inset:0;display:none;overflow:auto}
+.view.show{display:block}
+.lab{padding:12px 14px 14px;display:flex;gap:14px;flex-wrap:wrap;height:100%}
+.lab .cv{flex:1 1 360px;min-width:280px;min-height:320px;position:relative}
+.lab canvas{width:100%;height:100%;display:block;border-radius:14px;touch-action:none}
+.panel{flex:0 0 236px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.panel h4{font-size:12px;color:#a1937f;font-weight:800;letter-spacing:.6px}
+.readout{border:2px solid var(--line);border-radius:14px;padding:9px 12px;background:#fffaf0;font-size:12.5px;line-height:1.75}
+.readout b{font-size:20px;color:#c2762c}
+.btnrow{display:flex;gap:7px;flex-wrap:wrap}
+.btnrow button{font:inherit;font-size:12px;padding:7px 11px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:600;color:var(--ink)}
+.btnrow button.on{background:#ffe9c2;border-color:var(--orange);color:#a05a1e}
+.rng{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#7d7266}
+.rng input[type=range]{width:100%;accent-color:var(--orange)}
+.msg{border:2px solid var(--line);border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.65;background:#fffaf0;color:#6d6459;min-height:72px}
+.msg.warn{border-color:#ffdca8;background:#fff6e4;color:#8a5a13}
+.msg.good{border-color:#bfe9da;background:#effbf6;color:#1c7a5e}
+.todo{padding:26px 24px;text-align:center;max-width:560px;margin:0 auto}
+.todo .ic{font-size:34px}
+.todo h3{font-size:16px;margin:10px 0 8px}
+.todo p{font-size:13px;color:var(--ink2);line-height:1.8}
+.todo .kidbox{margin:12px auto 0;width:110px;height:120px}
+/* 判断卡 */
+.quiz{padding:16px 18px 22px;max-width:700px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.quiz .q-top{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:10px}
+.quiz .q-card{border:2px solid var(--line);border-radius:18px;padding:16px;background:#fffdf7}
+.quiz .q-ill{display:flex;justify-content:center;margin-bottom:8px}
+.quiz .ph{font-size:17px;line-height:1.7;text-align:center}
+.quiz .ph em{font-style:normal;color:#c2762c;font-weight:800}
+.quiz .opts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.quiz .opts button{font:inherit;font-size:14.5px;padding:10px 24px;border-radius:12px;border:2px solid #e8dcc9;background:#fff;cursor:pointer;font-weight:700;color:var(--ink)}
+.quiz .opts button:hover{border-color:var(--green);color:var(--green2)}
+.quiz .fb{margin-top:14px;font-size:13.5px;line-height:1.75;display:none}
+.quiz .fb.ok{display:block;color:#1c7a5e}
+.quiz .fb.no{display:block;color:#c0392b}
+.quiz .fb b{color:var(--ink)}
+.quiz .progress{height:8px;background:#f6ecdc;border-radius:8px;overflow:hidden;margin:14px 0 0}
+.quiz .progress i{display:block;height:100%;background:var(--orange);width:0;transition:width .25s}
+.quiz .foot{margin-top:12px;display:flex;justify-content:space-between;align-items:center}
+.quiz .score{font-size:13px;color:var(--ink2)}
+.quiz canvas{display:block;margin:0 auto}
+.tip{margin-top:8px;font-size:11.5px;color:#9a8d7d;line-height:1.6}
+.tip b{color:var(--ink)}
+@media (max-width:820px){
+  .wrap{flex-direction:column;height:auto}
+  .side{width:100%;flex:none;max-height:38vh;border-right:0;border-bottom:2px solid var(--line)}
+  .stage{padding:10px}
+  .frame-box{min-height:76vh}
+  .lab .cv{min-height:250px}
+  .panel{flex:1 1 100%}
+  .top .stat{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">初中生物 · 仿真实验</div>
+  <div class="sub">人教版 2024 · 七上 第一单元（第 1 批）· 火柴人画风</div>
+  <div class="stat">本批 <b>10</b> 条 ／ 能玩 <b>7</b> · 待做 <b>3</b></div>
+</header>
+<div class="wrap">
+  <aside class="side">
+    <div class="side-head">教材目录 <span>点一条 → 右边就能玩</span></div>
+    <div id="list"></div>
+  </aside>
+  <main class="stage">
+    <div class="bar">
+      <div class="t"><span class="crumb" id="crumb">—</span><strong id="title">选一条开始</strong></div>
+      <div class="acts">
+        <a class="act" id="home" href="./index.html">← 目录</a>
+        <button class="act" id="btnSnd" title="音效开关">🔊</button>
+        <button class="act pri" id="btnFs" disabled>放大看</button>
+      </div>
+    </div>
+    <div class="note" id="note"></div>
+    <div class="frame-box" id="box">
+
+      <!-- 1 校园生物大搜索 -->
+      <div class="view" id="vHunt">
+        <div class="lab">
+          <div class="cv"><canvas id="cvHunt"></canvas></div>
+          <div class="panel">
+            <h4>任务：找到 6 种生物</h4>
+            <div class="readout">记录表已填 <b id="huntN">0</b> / 6</div>
+            <div id="huntList" style="display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px"></div>
+            <div class="msg" id="huntMsg">点一点画面里的东西。是生物的会被记进观察记录表；不是的，我会告诉你为什么。</div>
+            <button class="act" id="huntReset">重新搜一遍</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 它是生物吗 -->
+      <div class="view" id="vQuiz">
+        <div class="quiz">
+          <div class="q-top"><span id="qIdx">第 1 / 7 题</span><span id="qType">它是不是生物？</span></div>
+          <div class="q-card">
+            <div class="q-ill"><canvas id="cvQ" width="260" height="120"></canvas></div>
+            <div class="ph" id="qText"></div>
+            <div class="opts" id="qOpts">
+              <button data-a="1">是生物</button>
+              <button data-a="0">不是生物</button>
+            </div>
+            <div class="fb" id="qFb"></div>
+          </div>
+          <div class="progress"><i id="qBar"></i></div>
+          <div class="foot"><span class="score" id="qScore">答对 0 ／ 已答 0</span>
+            <button class="act" id="qNext" disabled>下一题 →</button></div>
+        </div>
+      </div>
+
+      <!-- 3 显微镜 -->
+      <div class="view" id="vMicro">
+        <div class="lab">
+          <div class="cv"><canvas id="cvMicro"></canvas></div>
+          <div class="panel">
+            <h4>① 对光</h4>
+            <div class="btnrow" id="apRow">
+              <button data-ap="0">小孔</button><button data-ap="1" class="on">大孔</button><button data-ap="2">最大孔</button>
+            </div>
+            <label class="rng">反光镜<input type="range" id="mir" min="0" max="100" value="55"></label>
+            <h4>② 放片 · ③ 调焦</h4>
+            <div class="btnrow">
+              <button id="btnPlace">放上玻片</button>
+              <button id="btnLow" class="on">低倍镜</button>
+              <button id="btnHigh">换高倍镜</button>
+            </div>
+            <label class="rng">粗准焦螺旋<input type="range" id="foc" min="0" max="100" value="0"></label>
+            <div class="readout">清晰度 <b id="mSharp">0</b>%</div>
+            <div class="msg" id="mMsg">先把视野调亮，再放玻片，然后慢慢转准焦螺旋。</div>
+            <button class="act" id="mReset">重来</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 拼植物细胞 -->
+      <div class="view" id="vCell">
+        <div class="lab">
+          <div class="cv"><canvas id="cvCell"></canvas></div>
+          <div class="panel">
+            <h4>把结构拖进细胞</h4>
+            <div class="readout">已装好 <b id="cellN">0</b> / 6</div>
+            <div class="msg" id="cellMsg">按住下面的小卡片，拖到细胞里松手。装错地方也没关系，可以拖动重放。</div>
+            <button class="act" id="cellReset">清空重拼</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 植物细胞 对 动物细胞 -->
+      <div class="view" id="vCmp">
+        <div class="lab">
+          <div class="cv"><canvas id="cvCmp"></canvas></div>
+          <div class="panel">
+            <h4>点一个结构看差别</h4>
+            <div class="btnrow" id="cmpRow"></div>
+            <div class="msg" id="cmpMsg">左边是植物细胞，右边是动物细胞。点上面的结构名，看看谁有、谁没有。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 细胞分裂 -->
+      <div class="view" id="vDiv">
+        <div class="lab">
+          <div class="cv"><canvas id="cvDiv"></canvas></div>
+          <div class="panel">
+            <h4>操作</h4>
+            <div class="btnrow">
+              <button class="act pri" id="divGo">让它分裂</button>
+              <button class="act" id="divReset">重来</button>
+            </div>
+            <div class="readout">每个细胞里染色体 <b id="divChr">2</b> 条</div>
+            <div class="msg" id="divMsg">一个细胞要变成两个，先得把染色体复制一份，再平均分开。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 草履虫 -->
+      <div class="view" id="vPara">
+        <div class="lab">
+          <div class="cv"><canvas id="cvPara"></canvas></div>
+          <div class="panel">
+            <h4>先在皿里放点刺激</h4>
+            <div class="btnrow">
+              <button id="pSalt">撒盐粒</button>
+              <button id="pFood">滴牛肉汁</button>
+              <button id="pReset">换培养液</button>
+            </div>
+            <div class="msg" id="pMsg">草履虫在培养液里游。撒盐（有害刺激）和滴牛肉汁（有利刺激），看它往哪边去。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 待做 -->
+      <div class="view" id="vTodo">
+        <div class="todo">
+          <div class="ic">🌱</div>
+          <h3 id="tTitle">这一条还没做</h3>
+          <p id="tDesc"></p>
+          <div class="kidbox"><canvas id="cvTodo" width="110" height="120"></canvas></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="tip"><b>说明：</b>这一批按人教版 2024 七上第一单元「一节一实验」排，画风统一成火柴人＋奶油底色。标「能玩」的都是本页现做的交互仿真，不是视频、不是图片。</div>
+  </main>
+</div>
+<script>
+/* ========== 音效（现场合成，不加载音频文件） ========== */
+const Snd=(()=>{
+  let ctx=null,on=localStorage.getItem("snd")!=="0";
+  function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx;}
+  function tone(f,dur,type,vol,to,delay){
+    if(!on)return;const c=ac(),t0=c.currentTime+(delay||0);
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(f,t0);
+    if(to)o.frequency.exponentialRampToValueAtTime(to,t0+dur);
+    g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(vol||0.05,t0+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g).connect(c.destination);o.start(t0);o.stop(t0+dur+0.03);
+  }
+  function noise(dur,vol,freq){
+    if(!on)return;const c=ac(),t0=c.currentTime,len=Math.max(1,Math.floor(c.sampleRate*dur));
+    const buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=c.createBufferSource();src.buffer=buf;
+    const bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.value=freq||900;
+    const g=c.createGain();g.gain.value=vol||0.1;
+    src.connect(bp).connect(g).connect(c.destination);src.start(t0);
+  }
+  return{
+    toggle(){on=!on;localStorage.setItem("snd",on?"1":"0");if(on){ac();tone(880,0.08,"triangle",0.05);}return on;},
+    get on(){return on;},
+    click(){tone(700,0.06,"triangle",0.04);},
+    open(){tone(620,0.08,"sine",0.045);tone(930,0.09,"sine",0.04,0.07);tone(1240,0.14,"sine",0.035,0.15);},
+    good(){tone(880,0.09,"sine",0.05);tone(1320,0.14,"sine",0.045,0.08);},
+    bad(){tone(220,0.16,"sawtooth",0.04);},
+    pop(){tone(420,0.09,"sine",0.05,780);},
+    salt(){noise(0.35,0.1,2200);tone(300,0.2,"triangle",0.03);},
+    cheer(){tone(660,0.1,"triangle",0.05);tone(880,0.1,"triangle",0.05,0.1);tone(1100,0.1,"triangle",0.05,0.2);tone(1320,0.24,"triangle",0.05,0.3);},
+    done(){tone(660,0.1,"triangle",0.05);tone(880,0.1,"triangle",0.05,0.1);tone(1320,0.22,"triangle",0.05,0.2);},
+    noise
+  };
+})();
+
+/* ========== 画图小工具（火柴人画风） ========== */
+const INK="#3a332c";
+function C(ctx,x,y,r,fill,stroke,lw){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||3;ctx.stroke();}}
+function L(ctx,x1,y1,x2,y2,w,c){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=c||INK;ctx.lineWidth=w||3;ctx.lineCap="round";ctx.stroke();}
+function RR(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function kid(ctx,x,y,h,o){
+  o=o||{};
+  const hr=h*0.215, hy=-h+hr;          // 大头（局部坐标）
+  ctx.save();ctx.translate(x,y);if(o.flip)ctx.scale(-1,1);
+  ctx.lineCap="round";ctx.lineJoin="round";
+  const lw=Math.max(2.6,h*0.048);
+  ctx.strokeStyle=INK;ctx.lineWidth=lw;
+  const legA=o.legA===undefined?0.26:o.legA;
+  ctx.beginPath();ctx.moveTo(0,-h*0.30);ctx.lineTo(-Math.sin(legA)*h*0.26,0);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,-h*0.30);ctx.lineTo(Math.sin(legA)*h*0.26,0);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,-h*0.56);ctx.lineTo(0,-h*0.30);ctx.stroke();
+  const ra=o.wave?-1.55:0.78, la=2.36, al=h*0.24;
+  ctx.beginPath();ctx.moveTo(0,-h*0.54);ctx.lineTo(Math.cos(la)*al,-h*0.54+Math.sin(la)*al);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,-h*0.54);ctx.lineTo(Math.cos(ra)*al,-h*0.54+Math.sin(ra)*al);ctx.stroke();
+  C(ctx,0,hy,hr,"#fffdf7",INK,lw);
+  ctx.fillStyle=INK;
+  C(ctx,-hr*0.34,hy-hr*0.04,hr*0.12,INK);
+  C(ctx,hr*0.34,hy-hr*0.04,hr*0.12,INK);
+  ctx.beginPath();ctx.arc(0,hy+hr*0.14,hr*0.40,0.22*Math.PI,0.78*Math.PI);ctx.strokeStyle=INK;ctx.lineWidth=lw*0.8;ctx.stroke();
+  C(ctx,-hr*0.60,hy+hr*0.24,hr*0.19,"rgba(255,150,150,.45)");
+  C(ctx,hr*0.60,hy+hr*0.24,hr*0.19,"rgba(255,150,150,.45)");
+  ctx.beginPath();ctx.moveTo(0,hy-hr);ctx.quadraticCurveTo(hr*0.55,hy-hr*1.55,hr*0.12,hy-hr*1.72);
+  ctx.strokeStyle=INK;ctx.lineWidth=lw*0.85;ctx.stroke();
+  ctx.restore();
+}
+function bubble(ctx,x,y,text,size){
+  const s=size||13;ctx.font="600 "+s+"px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+  const w=ctx.measureText(text).width+22,h2=s+18;
+  RR(ctx,x-w/2,y-h2,w,h2,h2/2);
+  ctx.fillStyle="#fffdf7";ctx.fill();ctx.strokeStyle="#e8dcc9";ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x-6,y-1);ctx.lineTo(x+6,y-1);ctx.lineTo(x,y+7);ctx.closePath();ctx.fillStyle="#fffdf7";ctx.fill();
+  ctx.fillStyle=INK;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,x,y-h2/2+1);
+}
+
+/* ========== 目录数据 ========== */
+// 册, 章, 课题, 实验名, 类型, 说明, 待做说明
+const DATA=[
+["七上","第一单元 第一章 认识生物","第一节 观察周边环境中的生物","校园生物大搜索","hunt","在校园场景里逐个点：是生物的进记录表，不是的会告诉你哪条特征不符合。",""],
+["七上","第一单元 第一章 认识生物","第二节 生物的特征","它是生物吗","quiz","7 个对象，用「有没有生命现象」一条条对，别被「会动」骗了。",""],
+["七上","第一单元 第二章 认识细胞","第一节 学习使用显微镜","调出一张清晰图像","micro","对光→放片→低倍调焦→换高倍，跟实验室里的顺序一样；视野太暗、像模糊都会提示原因。",""],
+["七上","第一单元 第二章 认识细胞","第二节 植物细胞","拼一个植物细胞","cell","六块结构拖进细胞里，装齐了细胞才「活」起来，每个结构点一下有作用。",""],
+["七上","第一单元 第二章 认识细胞","第三节 动物细胞","植物细胞对动物细胞","cmp","两个细胞并排，点结构名就高亮对比，差别一眼看出来。",""],
+["七上","第一单元 第二章 认识细胞","第四节 细胞的生活","细胞的门卫","todo","调物质浓度，看哪些物质能通过细胞膜——细胞膜有选择透过性。","这条要模拟膜的「选择透过」：水、氧气能过，大分子过不去。做出来是个滑块＋粒子穿膜动画，排在细胞这一章收尾时做。"],
+["七上","第一单元 第三章 从细胞到生物体","第一节 细胞通过分裂产生新细胞","一个变两个","div","点一下看染色体先复制、再均分，分裂完两个细胞染色体数一样多。",""],
+["七上","第一单元 第三章 从细胞到生物体","第二节 动物体的结构层次","层层搭起来","todo","细胞→组织→器官→系统→个体，把卡片拖到对的那一层。","这条是拖拽归类，要四种基本组织和几个器官的插图，排在植物层次那条一起做，好对比。"],
+["七上","第一单元 第三章 从细胞到生物体","第三节 植物体的结构层次","植物的层次","todo","跟动物那条对比：植物没有「系统」这一层。","等动物层次做完，把两张层级图并排，差别高亮，就是这条。"],
+["七上","第一单元 第三章 从细胞到生物体","第四节 单细胞生物","草履虫避盐","para","往皿里撒盐或滴牛肉汁，看草履虫游走还是聚过来——这就是应激性。",""]
+];
+
+const listEl=document.getElementById("list"),crumbEl=document.getElementById("crumb"),
+ titleEl=document.getElementById("title"),noteEl=document.getElementById("note"),
+ box=document.getElementById("box"),btnFs=document.getElementById("btnFs");
+const VIEWS={hunt:"vHunt",quiz:"vQuiz",micro:"vMicro",cell:"vCell",cmp:"vCmp",div:"vDiv",para:"vPara",todo:"vTodo"};
+let cur=-1;
+
+let lb="",lc="";
+DATA.forEach((d,i)=>{
+  if(d[0]!==lb){lb=d[0];const b=document.createElement("div");b.className="book";b.textContent=d[0]+"册";listEl.appendChild(b);lc="";}
+  if(d[1]!==lc){lc=d[1];const c=document.createElement("div");c.className="chap";c.textContent=d[1];listEl.appendChild(c);}
+  const btn=document.createElement("button");
+  btn.className="row";btn.dataset.i=i;
+  btn.innerHTML='<span class="no">'+(i+1)+'</span><span class="txt"><span class="sec">'+d[2]+'</span><span class="nm">'+d[3]+'</span></span>'+
+    (d[4]==="todo"?'<span class="badge b-x">待做</span>':'<span class="badge b-own">能玩</span>');
+  btn.onclick=()=>{d[4]==="todo"?Snd.bad():Snd.open();select(i);};
+  listEl.appendChild(btn);
+});
+
+function show(k){Object.values(VIEWS).forEach(id=>document.getElementById(id).classList.toggle("show",id===k));}
+function fs(){if(!document.fullscreenElement)box.requestFullscreen&&box.requestFullscreen();else document.exitFullscreen();}
+function select(i){
+  if(cur>=0){const p=listEl.querySelector('.row[data-i="'+cur+'"]');if(p)p.classList.remove("on");}
+  cur=i;const d=DATA[i];
+  const el=listEl.querySelector('.row[data-i="'+i+'"]');if(el){el.classList.add("on");el.scrollIntoView({block:"nearest"});}
+  crumbEl.textContent=d[1]+" · "+d[2];
+  titleEl.textContent=d[3];
+  noteEl.textContent=d[5]||"";
+  btnFs.disabled=(d[4]==="todo");
+  btnFs.onclick=fs;
+  show(VIEWS[d[4]]);
+  if(d[4]==="hunt")hunt.open();
+  else if(d[4]==="quiz")quiz.open();
+  else if(d[4]==="micro")micro.open();
+  else if(d[4]==="cell")cell.open();
+  else if(d[4]==="cmp")cmp.open();
+  else if(d[4]==="div")div.open();
+  else if(d[4]==="para")para.open();
+  else{
+    document.getElementById("tTitle").textContent=d[3]+"：还没做";
+    document.getElementById("tDesc").textContent=d[6]||"这一条排在后面做。";
+    drawKidStatic();
+  }
+}
+function drawKidStatic(){
+  const cv=document.getElementById("cvTodo"),c=cv.getContext("2d");
+  c.clearRect(0,0,110,120);
+  kid(c,55,112,92,{wave:true});
+}
+function fit(cv,minW,minH){
+  const r=cv.parentElement.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const W=Math.max(minW||280,Math.round(r.width)), H=Math.max(minH||240,Math.round(r.height));
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  cv.style.width=W+"px";cv.style.height=H+"px";
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx:ctx,W:W,H:H};
+}
+function posOf(e,cv,W,H){
+  const r=cv.getBoundingClientRect();
+  return{x:(e.clientX-r.left)*(W/r.width),y:(e.clientY-r.top)*(H/r.height)};
+}
+
+/* ================= 1. 校园生物大搜索 ================= */
+const hunt=(()=>{
+  const cv=document.getElementById("cvHunt"),nEl=document.getElementById("huntN"),
+   listBox=document.getElementById("huntList"),msgEl=document.getElementById("huntMsg");
+  let ctx=null,W=0,H=0,raf=null,t0=0;
+  const OBJ=[
+    {k:"ant",x:.17,y:.855,alive:true,n:"蚂蚁"},
+    {k:"tree",x:.30,y:.50,alive:true,n:"杨树"},
+    {k:"flower",x:.60,y:.845,alive:true,n:"蒲公英"},
+    {k:"mushroom",x:.76,y:.885,alive:true,n:"蘑菇"},
+    {k:"bird",x:.70,y:.235,alive:true,n:"麻雀"},
+    {k:"butterfly",x:.455,y:.345,alive:true,n:"蝴蝶"},
+    {k:"rock",x:.075,y:.905,alive:false,n:"石头"},
+    {k:"bottle",x:.925,y:.895,alive:false,n:"塑料瓶"},
+    {k:"ball",x:.395,y:.93,alive:false,n:"篮球"}
+  ];
+  let found={},count=0,done=false;
+  const NO_REASON={
+    rock:"石头不会长大、不需要吃东西、也不会繁殖——它不是生物。",
+    bottle:"塑料瓶是人造的，不能呼吸、不繁殖——非生物。",
+    ball:"篮球会滚，但「会动」不等于生物，它不需要营养、不会繁殖。"
+  };
+  function resize(){const f=fit(cv,280,320);ctx=f.ctx;W=f.W;H=f.H;draw();}
+  function drawBg(){
+    const sky=ctx.createLinearGradient(0,0,0,H*0.72);
+    sky.addColorStop(0,"#dff1fb");sky.addColorStop(1,"#f4fbf5");
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#c9ebbd";
+    ctx.beginPath();ctx.moveTo(0,H*0.72);
+    ctx.quadraticCurveTo(W*0.3,H*0.63,W*0.55,H*0.71);
+    ctx.quadraticCurveTo(W*0.8,H*0.78,W,H*0.68);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#b3e0a2";ctx.fillRect(0,H*0.855,W,H*0.145);
+    ctx.fillStyle="#ffd97d";C(ctx,W*0.9,H*0.14,17,"#ffe49a");
+  }
+  function drawObj(o,idx){
+    const x=o.x*W,y=o.y*H,bo=Math.sin((Date.now()-t0)/520+idx)*1.6;
+    if(o.k==="ant"){
+      ctx.strokeStyle=INK;ctx.lineWidth=2;
+      for(let i=-1;i<=1;i++){L(ctx,x+i*4,y+3,x+i*6,y+9,1.6,INK);L(ctx,x+i*4,y-3,x+i*7,y-8,1.6,INK);}
+      C(ctx,x-6,y,4,"#4a3a2e");C(ctx,x,y-1,3.4,"#4a3a2e");C(ctx,x+6,y,4.6,"#4a3a2e");
+      C(ctx,x+9,y-3.4,1.1,INK);
+    }else if(o.k==="tree"){
+      ctx.fillStyle="#b08454";RR(ctx,x-7,y-4,14,H*0.30-8,4);ctx.fill();
+      C(ctx,x,y-H*0.10+bo,34,"#7fd39a");C(ctx,x-26,y-H*0.055+bo,24,"#6ac98c");C(ctx,x+26,y-H*0.06+bo,25,"#6ac98c");
+      ctx.strokeStyle="rgba(80,160,110,.5)";ctx.lineWidth=2;
+      C(ctx,x,y-H*0.10+bo+8,16,null,"rgba(80,160,110,.35)",2);
+    }else if(o.k==="flower"){
+      L(ctx,x,y,x,y-16,2,"#5aa86b");
+      for(let k=0;k<5;k++){const a=k/5*Math.PI*2;C(ctx,x+Math.cos(a)*8,y-18+Math.sin(a)*8,6,"#ffb3c7");}
+      C(ctx,x,y-18,4.5,"#ffd97d");
+    }else if(o.k==="mushroom"){
+      ctx.fillStyle="#fff6e8";RR(ctx,x-4,y-12,8,12,3);ctx.fill();
+      ctx.beginPath();ctx.ellipse(x,y-12,14,10,0,Math.PI,0);ctx.fillStyle="#ff8a80";ctx.fill();
+      C(ctx,x-6,y-16,2,"#fff");C(ctx,x+4,y-18,1.6,"#fff");
+    }else if(o.k==="bird"){
+      ctx.save();ctx.translate(x,y+bo);
+      ctx.beginPath();ctx.ellipse(0,0,13,9,-0.2,0,7);ctx.fillStyle="#9bb7d4";ctx.fill();
+      C(ctx,11,-4,4.6,"#9bb7d4");
+      ctx.beginPath();ctx.moveTo(15,-4);ctx.lineTo(21,-2.4);ctx.lineTo(15,-0.8);ctx.closePath();ctx.fillStyle="#ffb25e";ctx.fill();
+      ctx.beginPath();ctx.moveTo(-2,-1);ctx.quadraticCurveTo(-9,-10,-14,-4);ctx.strokeStyle="#7fa0c4";ctx.lineWidth=2.4;ctx.stroke();
+      C(ctx,12,-5.4,1.1,INK);
+      ctx.restore();
+    }else if(o.k==="butterfly"){
+      ctx.save();ctx.translate(x,y+bo*1.6);
+      const f=Math.abs(Math.sin((Date.now()-t0)/260))*.5+.5;
+      ctx.beginPath();ctx.ellipse(-7,-3,8*f,9,-.4,0,7);ctx.fillStyle="#ffb3c7";ctx.fill();
+      ctx.beginPath();ctx.ellipse(7,-3,8*f,9,.4,0,7);ctx.fillStyle="#ffc8d8";ctx.fill();
+      ctx.beginPath();ctx.ellipse(-6,5,6*f,6,-.3,0,7);ctx.fillStyle="#ffd9e2";ctx.fill();
+      ctx.beginPath();ctx.ellipse(6,5,6*f,6,.3,0,7);ctx.fillStyle="#ffd9e2";ctx.fill();
+      L(ctx,0,-9,0,10,2.2,INK);L(ctx,-1,-10,-4,-14,1.6,INK);L(ctx,1,-10,4,-14,1.6,INK);
+      ctx.restore();
+    }else if(o.k==="rock"){
+      ctx.beginPath();ctx.moveTo(x-16,y+6);ctx.quadraticCurveTo(x-14,y-8,x-3,y-10);
+      ctx.quadraticCurveTo(x+10,y-9,x+15,y+2);ctx.quadraticCurveTo(x+8,y+8,x-16,y+6);ctx.closePath();
+      ctx.fillStyle="#c9c4bb";ctx.fill();ctx.strokeStyle="#a9a49b";ctx.lineWidth=2;ctx.stroke();
+    }else if(o.k==="bottle"){
+      ctx.fillStyle="rgba(160,220,235,.75)";RR(ctx,x-6,y-22,12,20,4);ctx.fill();
+      ctx.fillStyle="rgba(160,220,235,.75)";RR(ctx,x-3,y-28,6,7,2);ctx.fill();
+      ctx.strokeStyle="#8ec7d6";ctx.lineWidth=2;RR(ctx,x-6,y-22,12,20,4);ctx.stroke();
+    }else if(o.k==="ball"){
+      C(ctx,x,y-6,11,"#ffb25e","#e08a3c",2);
+      L(ctx,x-11,y-6,x+11,y-6,1.6,"#e08a3c");L(ctx,x,y-17,x,y+5,1.6,"#e08a3c");
+      ctx.beginPath();ctx.arc(x,y-6,5.5,0.2,Math.PI-0.2);ctx.strokeStyle="#e08a3c";ctx.lineWidth=1.6;ctx.stroke();
+    }
+    if(found[o.n]){
+      ctx.strokeStyle="#4fc3a1";ctx.lineWidth=3;ctx.setLineDash([5,4]);
+      C(ctx,x,y-6,22,null,"#4fc3a1",3);ctx.setLineDash([]);
+      ctx.fillStyle="#4fc3a1";C(ctx,x+17,y-22,8,"#4fc3a1");
+      ctx.strokeStyle="#fff";ctx.lineWidth=2.2;ctx.beginPath();
+      ctx.moveTo(x+13.4,y-22);ctx.lineTo(x+16.2,y-19.2);ctx.lineTo(x+21,y-25);ctx.stroke();
+    }
+  }
+  function draw(){
+    if(!ctx)return;
+    ctx.clearRect(0,0,W,H);drawBg();
+    OBJ.forEach((o,i)=>drawObj(o,i));
+    const kh=Math.min(H*0.30,130);
+    kid(ctx,W*0.86,H*0.86,kh,{wave:count>=6,legA:0.22});
+    bubble(ctx,W*0.72,H*0.86-kh-14,done?"都记下了！":"点我身边的活物～",12);
+  }
+  function loop(){raf=requestAnimationFrame(()=>{if(!document.getElementById("vHunt").classList.contains("show")){raf=null;return;}draw();loop();});}
+  function kick(){if(!raf){t0=Date.now();loop();}}
+  function click(e){
+    const p=posOf(e,cv,W,H);
+    let best=-1,bd=1e9;
+    OBJ.forEach((o,i)=>{
+      const dx=o.x*W-p.x,dy=o.y*H-6-p.y,d=Math.hypot(dx,dy);
+      if(d<44&&d<bd){bd=d;best=i;}
+    });
+    if(best<0)return;
+    const o=OBJ[best];
+    if(o.alive){
+      if(found[o.n]){Snd.click();return;}
+      found[o.n]=1;count++;Snd.good();
+      nEl.textContent=count;
+      const tag=document.createElement("span");
+      tag.style.cssText="padding:3px 9px;border-radius:20px;background:#effbf6;border:1.5px solid #bfe9da;color:#1c7a5e";
+      tag.textContent=o.n;listBox.appendChild(tag);
+      if(count>=6&&!done){
+        done=true;Snd.cheer();
+        msgEl.className="msg good";
+        msgEl.innerHTML="记录表满了：蚂蚁、杨树、蒲公英、蘑菇、麻雀、蝴蝶。<br>它们都能<b>长大、需要营养、会繁殖、能对刺激作出反应</b>——这才是生物。";
+      }else{
+        msgEl.className="msg";
+        msgEl.textContent="记下了："+o.n+"。继续找，还有 "+(6-count)+" 种。";
+      }
+    }else{
+      Snd.bad();msgEl.className="msg warn";msgEl.textContent=NO_REASON[o.k];
+    }
+    draw();
+  }
+  cv.addEventListener("click",click);
+  window.addEventListener("resize",()=>{if(document.getElementById("vHunt").classList.contains("show"))resize();});
+  return{
+    open(){
+      found={};count=0;done=false;nEl.textContent="0";listBox.innerHTML="";
+      msgEl.className="msg";msgEl.textContent="点一点画面里的东西。是生物的会被记进观察记录表；不是的，我会告诉你为什么。";
+      resize();kick();
+    },
+    resize:resize
+  };
+})();
+
+/* ================= 2. 它是生物吗 ================= */
+const quiz=(()=>{
+  const Q=[
+    ["一只麻雀停在树枝上，突然飞走了",1,"麻雀要吃虫子、要呼吸、会繁殖，还会对惊吓作出反应——七条特征它全占了。"],
+    ["岩洞里一根钟乳石，一百年长高了一点点",0,"它在「变长」，但那是水滴里的矿物质一层层沉积上去的，不是细胞长出来的，也不需要营养、不会繁殖。"],
+    ["手指碰到含羞草的叶子，叶片立刻合拢",1,"这就是应激性：生物能对外界刺激作出反应。含羞草还光合作用、会开花结果。"],
+    ["一个机器人，撞到墙会自己转身继续走",0,"会动、会「反应」，但它不需要营养、不呼吸、不繁殖、没有细胞——是人造的非生物。"],
+    ["一块面包上长出青绿色的霉斑，越扩越大",1,"青霉是真菌，靠吸收面包里的有机物生活，长出孢子繁殖后代。"],
+    ["窗玻璃上结的冰花，一夜之间变厚",0,"水汽直接凝华成冰，是物理变化，没有生命活动。"],
+    ["培养皿里的小白点，一天后变成一大片",1,"那是细菌的菌落，一个分裂成两个、两个变四个，这就是繁殖。"]
+  ];
+  const ILL=[["bird"],["rock"],["mimosa"],["robot"],["mold"],["ice"],["bact"]];
+  const cvQ=document.getElementById("cvQ");
+  let i=0,right=0,answered=0,locked=false;
+  const t=document.getElementById("qText"),fb=document.getElementById("qFb"),
+   idx=document.getElementById("qIdx"),sc=document.getElementById("qScore"),
+   bar=document.getElementById("qBar"),next=document.getElementById("qNext");
+  function ill(kind){
+    const c=cvQ.getContext("2d"),W=260,H=120;
+    c.clearRect(0,0,W,H);
+    if(kind==="bird"){
+      L(c,26,94,170,94,4,"#c99a63");
+      L(c,56,94,48,106,3,"#c99a63");
+      c.save();c.translate(102,80);
+      c.beginPath();c.moveTo(-16,-2);c.lineTo(-31,-9);c.lineTo(-28,3);c.closePath();c.fillStyle="#7fa0c4";c.fill();
+      c.beginPath();c.ellipse(0,0,19,13,-0.15,0,7);c.fillStyle="#9bb7d4";c.fill();
+      c.beginPath();c.ellipse(2,5,12,7,-0.1,0,7);c.fillStyle="#e8f1f8";c.fill();
+      c.beginPath();c.moveTo(-7,-4);c.quadraticCurveTo(4,3,11,-2);c.strokeStyle="#7fa0c4";c.lineWidth=2.4;c.stroke();
+      C(c,15,-8,8,"#9bb7d4");
+      c.beginPath();c.moveTo(22,-9.5);c.lineTo(32,-6.5);c.lineTo(22,-3.5);c.closePath();c.fillStyle="#ffb25e";c.fill();
+      C(c,17,-9,1.8,INK);
+      L(c,-4,12,-4,14,2.4,"#8a6a3a");L(c,6,12,6,14,2.4,"#8a6a3a");
+      c.restore();
+      kid(c,186,112,76,{wave:true});
+    }else if(kind==="rock"){
+      c.beginPath();c.moveTo(70,96);c.quadraticCurveTo(74,52,104,46);c.quadraticCurveTo(136,44,146,70);
+      c.quadraticCurveTo(150,96,110,98);c.closePath();c.fillStyle="#d3cec6";c.fill();c.strokeStyle="#aca79e";c.lineWidth=3;c.stroke();
+      for(let k=0;k<3;k++){L(c,88+k*16,52,92+k*16,72,2,"#c0bab1");}
+      kid(c,190,96,72,{});
+      bubble(c,130,26,"我一百年长一毫米",12);
+    }else if(kind==="mimosa"){
+      L(c,120,100,120,46,3,"#5aa86b");
+      for(let s=-1;s<=1;s+=2){for(let k=0;k<3;k++){
+        c.beginPath();c.ellipse(120+s*(16+k*10),40-k*10,12,5,s*0.5,0,7);c.fillStyle="#8fd6a3";c.fill();
+      }}
+      kid(c,196,96,72,{wave:true});
+      bubble(c,120,14,"别碰我！",12);
+    }else if(kind==="robot"){
+      c.fillStyle="#cfd8e3";RR(c,72,40,56,46,10);c.fill();c.strokeStyle="#93a1b3";c.lineWidth=3;c.stroke();
+      C(c,88,58,5,"#7ac7e3","#5b9fb8",2);C(c,112,58,5,"#7ac7e3","#5b9fb8",2);
+      RR(c,92,72,16,4,2);c.fillStyle="#93a1b3";c.fill();
+      L(c,80,86,74,104,4,"#93a1b3");L(c,120,86,126,104,4,"#93a1b3");
+      L(c,72,56,58,68,3,"#93a1b3");L(c,128,56,142,44,3,"#93a1b3");
+      kid(c,186,96,72,{});
+    }else if(kind==="mold"){
+      c.fillStyle="#f0d9b5";RR(c,64,62,120,34,6);c.fill();c.strokeStyle="#d8bf95";c.lineWidth=2;c.stroke();
+      for(let k=0;k<7;k++){C(c,76+k*15,60-Math.random()*4,6+Math.random()*3,"#7fa88f");}
+      for(let k=0;k<5;k++){C(c,84+k*20,54,2.4,"#5d8a71");}
+      kid(c,204,96,70,{});
+    }else if(kind==="ice"){
+      c.strokeStyle="#9fd3e8";c.lineWidth=3;
+      for(let k=0;k<4;k++){
+        const x=78+k*30;
+        for(let j=0;j<3;j++){L(c,x-10+j*4,96-j*14,x+10-j*3,78-j*14,2,"#b7e2f2");}
+      }
+      kid(c,196,96,70,{});
+    }else{
+      for(let k=0;k<3;k++){C(c,86+k*30,86,13,"#fff6e8","#e8dcc9",2);
+        for(let j=0;j<5;j++){C(c,80+Math.random()*12+86+k*30-6,80+Math.random()*12,2.4,"#e0a3a3");}}
+      kid(c,206,96,70,{});
+    }
+  }
+  function render(){
+    locked=false;
+    t.innerHTML=Q[i][0];
+    ill(ILL[i][0]);
+    fb.className="fb";fb.innerHTML="";
+    next.disabled=true;
+    next.textContent="下一题 →";
+    idx.textContent="第 "+(i+1)+" / "+Q.length+" 题";
+    sc.textContent="答对 "+right+" ／ 已答 "+answered;
+    bar.style.width=(answered/Q.length*100)+"%";
+  }
+  document.getElementById("qOpts").addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b||locked)return;
+    locked=true;answered++;
+    const ok=(+b.dataset.a===1)===!!Q[i][1];
+    if(ok)right++;
+    ok?Snd.good():Snd.bad();
+    fb.className="fb "+(ok?"ok":"no");
+    fb.innerHTML=(ok?"✔ 对。":"✘ 它是"+(Q[i][1]?"生物":"非生物")+"。")+"<br><b>为什么：</b>"+Q[i][2];
+    sc.textContent="答对 "+right+" ／ 已答 "+answered;
+    bar.style.width=(answered/Q.length*100)+"%";
+    next.disabled=false;
+    next.textContent=i===Q.length-1?"看成绩 →":"下一题 →";
+  });
+  next.addEventListener("click",()=>{
+    if(i===Q.length-1){
+      Snd.cheer();
+      t.innerHTML="<em>做完了：答对 "+right+" / "+Q.length+" 题</em>";
+      cvQ.getContext("2d").clearRect(0,0,260,120);
+      kid(cvQ.getContext("2d"),130,112,96,{wave:true});
+      fb.className="fb";fb.innerHTML="";
+      next.disabled=true;idx.textContent="完成";
+      return;
+    }
+    i++;render();
+  });
+  return{open(){i=0;right=0;answered=0;render();}};
+})();
+
+/* ================= 3. 显微镜 ================= */
+const micro=(()=>{
+  const cv=document.getElementById("cvMicro"),msgEl=document.getElementById("mMsg"),
+   sharpEl=document.getElementById("mSharp"),apRow=document.getElementById("apRow"),
+   mir=document.getElementById("mir"),foc=document.getElementById("foc"),
+   btnPlace=document.getElementById("btnPlace"),btnLow=document.getElementById("btnLow"),btnHigh=document.getElementById("btnHigh");
+  let ctx=null,W=0,H=0;
+  const S={ap:1,mirror:55,focus:0,placed:false,mag:1,lowOK:false,highOK:false};
+  function resize(){const f=fit(cv,280,320);ctx=f.ctx;W=f.W;H=f.H;draw();}
+  function bright(){return 0.16+S.ap*0.20+(S.mirror/100)*0.46;}
+  function blurPx(){return Math.max(0,(1-S.focus/100)*(S.mag===2?16:9));}
+  function drawCells(cx,cy,R){
+    const cols=S.mag===2?3:5, rows=S.mag===2?2:3;
+    const cw=(R*1.52)/cols, ch=(R*1.52)/rows;
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+      const x=cx-R*0.76+i*cw, y=cy-R*0.76+j*ch;
+      RR(ctx,x+3,y+3,cw-6,ch-6,10);
+      ctx.fillStyle="rgba(255,244,214,.92)";ctx.fill();
+      ctx.strokeStyle="#b98f4e";ctx.lineWidth=S.mag===2?4:3;ctx.stroke();
+      RR(ctx,x+8,y+8,cw-16,ch-16,8);
+      ctx.strokeStyle="#e0bf86";ctx.lineWidth=1.6;ctx.stroke();
+      C(ctx,x+cw*0.42,y+ch*0.45,Math.max(4,ch*0.14),"rgba(150,110,60,.5)");
+    }
+  }
+  function draw(){
+    if(!ctx)return;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle="#fffdf7";ctx.fillRect(0,0,W,H);
+    const cx=W*0.54, cy=H*0.46, R=Math.min(W*0.38,H*0.40);
+    ctx.save();
+    ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
+    const b=bright();
+    const bg=ctx.createRadialGradient(cx,cy,R*0.08,cx,cy,R);
+    bg.addColorStop(0,"#fffaec");bg.addColorStop(1,"#e3cfa6");
+    ctx.fillStyle=bg;ctx.fillRect(cx-R,cy-R,R*2,R*2);
+    // 光照明暗
+    const lit=Math.max(0,Math.min(1,(b-0.42)*1.5));
+    ctx.fillStyle="rgba(255,253,238,"+(lit*0.55)+")";ctx.fillRect(cx-R,cy-R,R*2,R*2);
+    const wg=ctx.createRadialGradient(cx,cy,0,cx,cy,R*0.95);
+    wg.addColorStop(0,"rgba(255,255,246,"+(lit*0.9)+")");
+    wg.addColorStop(1,"rgba(255,255,246,0)");
+    ctx.fillStyle=wg;ctx.fillRect(cx-R,cy-R,R*2,R*2);
+    if(b<0.45){ctx.fillStyle="rgba(58,48,38,"+((0.45-b)*1.5)+")";ctx.fillRect(cx-R,cy-R,R*2,R*2);}
+    if(b>0.85){ctx.fillStyle="rgba(255,255,255,"+((b-0.85)*1.6)+")";ctx.fillRect(cx-R,cy-R,R*2,R*2);}
+    if(S.placed){
+      const bp=blurPx();
+      if(bp>0.4){ctx.filter="blur("+bp.toFixed(1)+"px)";}
+      drawCells(cx,cy,R);
+      ctx.filter="none";
+    }
+    // 光圈渐晕
+    const vg=ctx.createRadialGradient(cx,cy,R*0.55,cx,cy,R);
+    vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(120,100,70,.28)");
+    ctx.fillStyle=vg;ctx.fillRect(cx-R,cy-R,R*2,R*2);
+    ctx.restore();
+    C(ctx,cx,cy,R,null,"#c9bda8",9);
+    C(ctx,cx,cy,R+5,null,"#efe4d1",4);
+    if(!S.placed){
+      ctx.fillStyle="#b3a696";ctx.font="600 13px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.textAlign="center";ctx.fillText("还没有放玻片",cx,cy+R+30);
+    }
+    // 角落里的小助手
+    kid(ctx,W*0.115,H*0.995,Math.min(H*0.34,120),{wave:S.lowOK&&S.highOK,legA:0.2});
+  }
+  function judge(){
+    const b=bright(),bl=blurPx();
+    sharpEl.textContent=Math.round(Math.max(0,Math.min(1,(1-bl/9))*100));
+    if(!S.placed){msgEl.className="msg";msgEl.textContent="视野亮了，可还看不到东西——把玻片放上去。";return;}
+    if(b<0.42){msgEl.className="msg warn";msgEl.textContent="视野太暗。转遮光器换大孔，或调反光镜把光反射上来。";return;}
+    if(b>0.86){msgEl.className="msg warn";msgEl.textContent="光太强，白花花一片。换成小孔试试。";return;}
+    if(bl>2.6){msgEl.className="msg warn";msgEl.textContent="像还是虚的。慢慢转粗准焦螺旋，看到细胞壁清楚为止。";return;}
+    msgEl.className="msg good";
+    if(S.mag===1){
+      S.lowOK=true;
+      msgEl.innerHTML="清楚！低倍镜下能看到<b>许多排列整齐的长方形细胞</b>，边缘那层就是细胞壁。<br>现在可以换高倍镜，看清一个细胞里的结构了。";
+      btnHigh.disabled=false;
+    }else{
+      S.highOK=true;
+      msgEl.innerHTML="高倍镜下，一个细胞被放大得很大：中间圆的是<b>细胞核</b>，大泡泡是<b>液泡</b>。<br>换高倍后视野会变暗，这是正常的。";
+      if(!S.highOK||!S.lowOK)return;
+      Snd.cheer();
+    }
+  }
+  function upd(){draw();judge();}
+  apRow.addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
+    S.ap=+b.dataset.ap;Snd.click();
+    [...apRow.children].forEach(x=>x.classList.toggle("on",x===b));
+    upd();
+  });
+  mir.addEventListener("input",()=>{S.mirror=+mir.value;upd();});
+  foc.addEventListener("input",()=>{S.focus=+foc.value;upd();});
+  btnPlace.addEventListener("click",()=>{
+    S.placed=!S.placed;Snd.pop();
+    btnPlace.textContent=S.placed?"取下玻片":"放上玻片";
+    upd();
+  });
+  btnLow.addEventListener("click",()=>{S.mag=1;btnLow.classList.add("on");btnHigh.classList.remove("on");Snd.click();upd();});
+  btnHigh.addEventListener("click",()=>{
+    if(!S.lowOK){Snd.bad();msgEl.className="msg warn";msgEl.textContent="先在低倍镜下把物像调清楚，再换高倍——这是规矩。";return;}
+    S.mag=2;btnHigh.classList.add("on");btnLow.classList.remove("on");Snd.click();
+    S.focus=Math.max(0,S.focus-18);foc.value=S.focus;upd();
+  });
+  document.getElementById("mReset").addEventListener("click",()=>{micro.reset();});
+  return{
+    open(){resize();upd();},
+    reset(){
+      S.ap=1;S.mirror=55;S.focus=0;S.placed=false;S.mag=1;S.lowOK=false;S.highOK=false;
+      mir.value=55;foc.value=0;btnPlace.textContent="放上玻片";
+      [...apRow.children].forEach((x,i)=>x.classList.toggle("on",i===1));
+      btnLow.classList.add("on");btnHigh.classList.remove("on");btnHigh.disabled=false;
+      msgEl.className="msg";msgEl.textContent="先把视野调亮，再放玻片，然后慢慢转准焦螺旋。";
+      upd();
+    },
+    resize:resize
+  };
+})();
+
+/* ================= 4. 拼植物细胞 ================= */
+const cell=(()=>{
+  const cv=document.getElementById("cvCell"),nEl=document.getElementById("cellN"),msgEl=document.getElementById("cellMsg");
+  let ctx=null,W=0,H=0,drag=null;
+  const PARTS=[
+    {k:"wall",n:"细胞壁",c:"#c98f5a",fn:"支持和保护，让植物细胞有固定的形状"},
+    {k:"mem",n:"细胞膜",c:"#4fc3a1",fn:"控制物质进出，有用的放进来、废物排出去"},
+    {k:"cyto",n:"细胞质",c:"#ffe0a3",fn:"细胞里能流动的部分，许多生命活动在这里进行"},
+    {k:"nuc",n:"细胞核",c:"#a78bfa",fn:"里面有遗传物质，是细胞的「指挥中心」"},
+    {k:"vac",n:"液泡",c:"#7ac7e3",fn:"装着细胞液，甜味、酸味、花青素的颜色都在这里"},
+    {k:"chl",n:"叶绿体",c:"#4fb56b",fn:"光合作用的场所，把光能变成化学能"}
+  ];
+  const placed={};
+  function geo(){
+    const trayH=Math.min(104,Math.max(84,H*0.26));
+    return {trayH:trayH, cell:{x:W*0.09,y:H*0.05,w:W*0.82,h:H-trayH-H*0.13}};
+  }
+  function chipRects(){
+    const g=geo(),pad=10,gap=7,cols=3;
+    const tw=W-pad*2,cw=(tw-gap*(cols-1))/cols,ch=(g.trayH-gap)/2;
+    const y0=H-g.trayH;
+    return PARTS.map((p,i)=>{
+      const c=i%cols,r=Math.floor(i/cols);
+      return {x:pad+c*(cw+gap),y:y0+r*(ch+gap),w:cw,h:ch,p:p};
+    });
+  }
+  function resize(){const f=fit(cv,280,340);ctx=f.ctx;W=f.W;H=f.H;draw();}
+  function drawCellBody(c){
+    // 细胞质底
+    RR(ctx,c.x,c.y,c.w,c.h,26);
+    ctx.fillStyle=placed.cyto?"rgba(255,224,163,.9)":"#fff4dd";ctx.fill();
+    if(placed.chl){
+      for(let k=0;k<4;k++){
+        ctx.save();ctx.translate(c.x+c.w*0.22+k*26,c.y+c.h*0.74+((k%2)*14));ctx.rotate(-0.35+k*0.12);
+        ctx.beginPath();ctx.ellipse(0,0,14,8,0,0,7);ctx.fillStyle="#5cc47b";ctx.fill();
+        ctx.strokeStyle="#3ba05c";ctx.lineWidth=1.6;ctx.stroke();
+        ctx.fillStyle="#3ba05c";C(ctx,-4,0,1.5,"#3ba05c");C(ctx,3,1,1.3,"#3ba05c");
+        ctx.restore();
+      }
+    }
+    if(placed.vac){
+      const vx=c.x+c.w*0.66,vy=c.y+c.h*0.42,vr=Math.min(c.w*0.30,c.h*0.34);
+      ctx.beginPath();ctx.ellipse(vx,vy,vr,vr*0.86,0.1,0,7);
+      ctx.fillStyle="rgba(160,225,248,.66)";ctx.fill();ctx.strokeStyle="#7ac7e3";ctx.lineWidth=3;ctx.stroke();
+      ctx.fillStyle="rgba(255,255,255,.7)";C(ctx,vx-vr*0.3,vy-vr*0.3,vr*0.16,"rgba(255,255,255,.75)");
+    }
+    if(placed.nuc){
+      const nx=c.x+c.w*0.32,ny=c.y+c.h*0.42,nr=Math.min(c.w*0.14,c.h*0.18);
+      C(ctx,nx,ny,nr,"#ddd0fb","#a78bfa",3);
+      C(ctx,nx,ny,nr*0.42,"#8f6fe0");
+      ctx.strokeStyle="rgba(167,139,250,.6)";ctx.lineWidth=2;
+      C(ctx,nx,ny,nr*0.74,null,"rgba(167,139,250,.5)",2);
+    }
+    if(placed.mem){
+      RR(ctx,c.x+5,c.y+5,c.w-10,c.h-10,22);
+      ctx.strokeStyle="#4fc3a1";ctx.lineWidth=3.5;ctx.stroke();
+    }
+    if(placed.wall){
+      RR(ctx,c.x,c.y,c.w,c.h,26);
+      ctx.strokeStyle="#c98f5a";ctx.lineWidth=7;ctx.stroke();
+      RR(ctx,c.x+9,c.y+9,c.w-18,c.h-18,20);
+      ctx.strokeStyle="rgba(201,143,90,.5)";ctx.lineWidth=2;ctx.stroke();
+    }
+  }
+  function draw(){
+    if(!ctx)return;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle="#fffdf7";ctx.fillRect(0,0,W,H);
+    const g=geo();
+    // 虚线目标框
+    if(!placed.wall){
+      RR(ctx,g.cell.x-4,g.cell.y-4,g.cell.w+8,g.cell.h+8,28);
+      ctx.setLineDash([9,7]);ctx.strokeStyle="#e8dcc9";ctx.lineWidth=2.5;ctx.stroke();ctx.setLineDash([]);
+    }
+    drawCellBody(g.cell);
+    if(Object.keys(placed).length===0){
+      ctx.fillStyle="#cdbda2";ctx.font="600 13.5px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("空细胞：把下面的结构拖进来",g.cell.x+g.cell.w/2,g.cell.y+g.cell.h*0.5);
+    }
+    // 标签
+    const labels=[];
+    if(placed.wall)labels.push([g.cell.x+g.cell.w*0.5,g.cell.y-8,"细胞壁","#c98f5a"]);
+    if(placed.mem)labels.push([g.cell.x+g.cell.w*0.24,g.cell.y-8,"细胞膜","#4fc3a1"]);
+    if(placed.nuc)labels.push([g.cell.x+g.cell.w*0.32,g.cell.y+g.cell.h*0.42+Math.min(g.cell.w*0.14,g.cell.h*0.18)+16,"细胞核","#8f6fe0"]);
+    if(placed.vac)labels.push([g.cell.x+g.cell.w*0.66,g.cell.y+g.cell.h*0.42+Math.min(g.cell.w*0.30,g.cell.h*0.34)*0.9+16,"液泡","#4aa8c9"]);
+    if(placed.chl)labels.push([g.cell.x+g.cell.w*0.28,g.cell.y+g.cell.h*0.74+34,"叶绿体","#3ba05c"]);
+    if(placed.cyto)labels.push([g.cell.x+g.cell.w*0.12,g.cell.y+g.cell.h*0.20,"细胞质","#b5892f"]);
+    labels.forEach(([x,y,txt,col])=>{
+      ctx.font="700 12px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+      const w=ctx.measureText(txt).width+14;
+      RR(ctx,x-w/2,y-10,w,20,10);ctx.fillStyle="#fff";ctx.fill();
+      ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.stroke();
+      ctx.fillStyle=col;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,x,y);
+    });
+    // 托盘
+    chipRects().forEach(c=>{
+      const isDrag=drag&&drag.p.k===c.p.k;
+      if(isDrag)return;
+      RR(ctx,c.x,c.y,c.w,c.h,12);
+      ctx.fillStyle=placed[c.p.k]?"#f4faf6":"#fffaf0";ctx.fill();
+      ctx.strokeStyle=placed[c.p.k]?"#bfe9da":"#e8dcc9";ctx.lineWidth=2;ctx.stroke();
+      C(ctx,c.x+16,c.y+c.h/2,6,c.p.c);
+      ctx.fillStyle=placed[c.p.k]?"#1c7a5e":INK;
+      ctx.font="700 12.5px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.textAlign="left";ctx.textBaseline="middle";
+      ctx.fillText(c.p.n,c.x+28,c.y+c.h/2);
+      if(placed[c.p.k]){ctx.fillStyle="#bfe9da";ctx.font="700 12px sans-serif";ctx.textAlign="right";ctx.fillText("✓",c.x+c.w-10,c.y+c.h/2);}
+    });
+    if(drag){
+      const c=drag.p;
+      RR(ctx,drag.x-46,drag.y-16,92,32,12);
+      ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle=c.c;ctx.lineWidth=2.4;ctx.stroke();
+      ctx.fillStyle=INK;ctx.font="700 12.5px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(c.n,drag.x,drag.y);
+    }
+  }
+  function inCell(x,y){const c=geo().cell;return x>c.x-6&&x<c.x+c.w+6&&y>c.y-6&&y<c.y+c.h+6;}
+  cv.addEventListener("pointerdown",e=>{
+    try{cv.setPointerCapture(e.pointerId);}catch(_){}
+    const p=posOf(e,cv,W,H);
+    const hit=chipRects().find(c=>p.x>c.x&&p.x<c.x+c.w&&p.y>c.y&&p.y<c.y+c.h);
+    if(hit){drag={p:hit.p,x:p.x,y:p.y};Snd.click();draw();}
+  });
+  cv.addEventListener("pointermove",e=>{
+    if(!drag)return;
+    const p=posOf(e,cv,W,H);drag.x=p.x;drag.y=p.y;draw();
+  });
+  cv.addEventListener("pointerup",e=>{
+    if(!drag)return;
+    const p=posOf(e,cv,W,H),d=drag.p;drag=null;
+    if(inCell(p.x,p.y)){
+      const was=placed[d.k];
+      placed[d.k]=1;Snd.pop();
+      const n=Object.keys(placed).length;nEl.textContent=n;
+      if(!was&&n<6){
+        msgEl.className="msg";
+        msgEl.textContent=d.n+"装好了："+d.fn+"。还差 "+(6-n)+" 个结构。";
+      }
+      if(n===6){
+        Snd.cheer();msgEl.className="msg good";
+        msgEl.innerHTML="完整的植物细胞拼好了！<br>六件套：<b>细胞壁</b>（支持和保护）、<b>细胞膜</b>（控制进出）、<b>细胞质</b>（活动场所）、<b>细胞核</b>（指挥中心）、<b>液泡</b>（细胞液）、<b>叶绿体</b>（光合作用）。";
+      }
+    }else{Snd.bad();msgEl.className="msg warn";msgEl.textContent="要拖到细胞里面才装得上。";}
+    draw();
+  });
+  window.addEventListener("resize",()=>{if(document.getElementById("vCell").classList.contains("show"))resize();});
+  return{
+    open(){
+      Object.keys(placed).forEach(k=>delete placed[k]);
+      nEl.textContent="0";msgEl.className="msg";
+      msgEl.textContent="按住下面的小卡片，拖到细胞里松手。少一块，这个细胞就不完整。";
+      resize();
+    },
+    resize,
+    fill(){PARTS.forEach(p=>placed[p.k]=1);nEl.textContent=6;Snd.cheer();msgEl.className="msg good";msgEl.textContent="演示：六件套都装好了。";draw();}
+  };
+})();
+
+/* ================= 5. 植物细胞 对 动物细胞 ================= */
+const cmp=(()=>{
+  const cv=document.getElementById("cvCmp"),rowEl=document.getElementById("cmpRow"),msgEl=document.getElementById("cmpMsg");
+  let ctx=null,W=0,H=0,act=null;
+  const PARTS=[
+    {k:"wall",n:"细胞壁",plant:true,txt:"植物细胞有：较硬，起<b>支持和保护</b>作用，所以植物细胞形状比较固定。动物细胞没有——所以动物细胞形状常常是圆的、不规则的。"},
+    {k:"mem",n:"细胞膜",plant:true,txt:"两种细胞都有：一层薄膜，<b>控制物质进出</b>，把细胞和外界分开。"},
+    {k:"cyto",n:"细胞质",plant:true,txt:"两种细胞都有：细胞膜以内、细胞核以外的部分，能流动，是生命活动的场所。"},
+    {k:"nuc",n:"细胞核",plant:true,txt:"两种细胞都有：含<b>遗传物质</b>，控制着细胞的生长、分裂，是「指挥中心」。"},
+    {k:"vac",n:"液泡",plant:true,txt:"植物细胞一般有明显的大液泡，里面是细胞液（甜味、酸味、色素都在这里）。动物细胞没有这样的大液泡。"},
+    {k:"chl",n:"叶绿体",plant:true,txt:"只有植物（绿色部分）有：<b>光合作用</b>的场所。动物细胞没有叶绿体，所以动物不能自己制造有机物。"}
+  ];
+  function resize(){const f=fit(cv,280,320);ctx=f.ctx;W=f.W;H=f.H;draw();}
+  function pcell(cx,cy,rw,rh){
+    const on=(k)=>act===k, dim=act&&!on(act)&&act!=="mem"&&act!=="cyto"&&act!=="nuc";
+    ctx.globalAlpha=1;
+    // 细胞质
+    RR(ctx,cx-rw,cy-rh,rw*2,rh*2,26);
+    ctx.fillStyle=(act==="cyto"||!act)?"rgba(255,224,163,.8)":"rgba(255,236,205,.45)";ctx.fill();
+    if(on("cyto")){ctx.strokeStyle="#f0a63c";ctx.lineWidth=5;ctx.stroke();}
+    // 液泡
+    ctx.beginPath();ctx.ellipse(cx+rw*0.36,cy-rh*0.06,rw*0.5,rh*0.52,0.06,0,7);
+    ctx.fillStyle=on("vac")?"rgba(140,215,245,.95)":act?"rgba(190,232,247,.5)":"rgba(160,225,248,.72)";
+    ctx.fill();ctx.strokeStyle=on("vac")?"#2f9fc4":"#7ac7e3";ctx.lineWidth=on("vac")?4.5:3;ctx.stroke();
+    // 叶绿体
+    for(let k=0;k<3;k++){
+      ctx.save();ctx.translate(cx-rw*0.55+k*24,cy+rh*0.55+(k%2)*10);ctx.rotate(-0.3+k*0.14);
+      ctx.beginPath();ctx.ellipse(0,0,13,7.5,0,0,7);
+      ctx.fillStyle=on("chl")?"#46c46f":"#7fd39a";ctx.fill();
+      ctx.strokeStyle=on("chl")?"#2b9b52":"#4fb56b";ctx.lineWidth=on("chl")?3:1.6;ctx.stroke();
+      ctx.restore();
+    }
+    // 细胞核
+    C(ctx,cx-rw*0.42,cy-rh*0.1,Math.min(rw*0.24,rh*0.26),on("nuc")?"#e2d6ff":"#ece5fd");
+    ctx.strokeStyle=on("nuc")?"#8f6fe0":"#bda8f5";ctx.lineWidth=on("nuc")?4.5:3;
+    C(ctx,cx-rw*0.42,cy-rh*0.1,Math.min(rw*0.24,rh*0.26),null,on("nuc")?"#8f6fe0":"#bda8f5",on("nuc")?4.5:3);
+    C(ctx,cx-rw*0.42,cy-rh*0.1,Math.min(rw*0.12,rh*0.13),"#a78bfa");
+    // 细胞膜
+    RR(ctx,cx-rw+6,cy-rh+6,rw*2-12,rh*2-12,20);
+    ctx.strokeStyle=on("mem")?"#2f9d7d":"#4fc3a1";ctx.lineWidth=on("mem")?5.5:3.5;ctx.stroke();
+    // 细胞壁
+    RR(ctx,cx-rw,cy-rh,rw*2,rh*2,28);
+    ctx.strokeStyle=on("wall")?"#a86a35":"#c98f5a";ctx.lineWidth=on("wall")?9:7;ctx.stroke();
+  }
+  function acell(cx,cy,rw,rh){
+    const on=(k)=>act===k;
+    ctx.beginPath();
+    ctx.moveTo(cx-rw,cy-rh*0.2);
+    ctx.bezierCurveTo(cx-rw*0.9,cy-rh*1.05,cx+rw*0.35,cy-rh*1.1,cx+rw*0.9,cy-rh*0.5);
+    ctx.bezierCurveTo(cx+rw*1.1,cy+rh*0.15,cx+rw*0.6,cy+rh*1.0,cx-rw*0.15,cy+rh*0.98);
+    ctx.bezierCurveTo(cx-rw*0.95,cy+rh*0.95,cx-rw*1.08,cy+rh*0.3,cx-rw,cy-rh*0.2);
+    ctx.closePath();
+    ctx.fillStyle=(act==="cyto"||!act)?"rgba(255,224,163,.8)":"rgba(255,236,205,.45)";ctx.fill();
+    if(on("cyto")){ctx.strokeStyle="#f0a63c";ctx.lineWidth=5;ctx.stroke();}
+    C(ctx,cx+rw*0.1,cy-rh*0.15,Math.min(rw*0.26,rh*0.28),on("nuc")?"#e2d6ff":"#ece5fd");
+    C(ctx,cx+rw*0.1,cy-rh*0.15,Math.min(rw*0.26,rh*0.28),null,on("nuc")?"#8f6fe0":"#bda8f5",on("nuc")?4.5:3);
+    C(ctx,cx+rw*0.1,cy-rh*0.15,Math.min(rw*0.13,rh*0.14),"#a78bfa");
+    // 膜
+    ctx.beginPath();
+    ctx.moveTo(cx-rw,cy-rh*0.2);
+    ctx.bezierCurveTo(cx-rw*0.9,cy-rh*1.05,cx+rw*0.35,cy-rh*1.1,cx+rw*0.9,cy-rh*0.5);
+    ctx.bezierCurveTo(cx+rw*1.1,cy+rh*0.15,cx+rw*0.6,cy+rh*1.0,cx-rw*0.15,cy+rh*0.98);
+    ctx.bezierCurveTo(cx-rw*0.95,cy+rh*0.95,cx-rw*1.08,cy+rh*0.3,cx-rw,cy-rh*0.2);
+    ctx.closePath();
+    ctx.strokeStyle=on("mem")?"#2f9d7d":"#4fc3a1";ctx.lineWidth=on("mem")?5.5:3.5;ctx.stroke();
+  }
+  function draw(){
+    if(!ctx)return;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle="#fffdf7";ctx.fillRect(0,0,W,H);
+    const rw=W*0.19,rh=H*0.26,cy=H*0.44;
+    pcell(W*0.32,cy,rw,rh);
+    acell(W*0.74,cy,rw*0.92,rh*0.94);
+    ctx.font="700 13px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.textAlign="center";ctx.fillStyle="#2f9d7d";
+    ctx.fillText("植物细胞",W*0.32,cy-rh-26);
+    ctx.fillStyle="#c2762c";
+    ctx.fillText("动物细胞",W*0.74,cy-rh-26);
+    if(act){
+      const p=PARTS.find(x=>x.k===act);
+      ctx.font="700 12px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+      if(p.plant&&p.k!=="mem"&&p.k!=="cyto"&&p.k!=="nuc"){
+        ctx.fillStyle="#c0392b";
+        ctx.fillText("动物细胞：没有",W*0.74,cy+rh+30);
+        ctx.fillStyle="#1c7a5e";
+        ctx.fillText("植物细胞：有",W*0.32,cy+rh+30);
+      }else{
+        ctx.fillStyle="#1c7a5e";
+        ctx.fillText("两边都有",W*0.5,cy+rh+30);
+      }
+    }
+    kid(ctx,W*0.9,H*0.93,Math.min(H*0.20,70),{legA:0.24});
+  }
+  rowEl.innerHTML=PARTS.map(p=>'<button data-k="'+p.k+'">'+p.n+'</button>').join("");
+  rowEl.addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
+    act=act===b.dataset.k?null:b.dataset.k;
+    [...rowEl.children].forEach(x=>x.classList.toggle("on",x.dataset.k===act));
+    Snd.click();
+    if(act){
+      const p=PARTS.find(x=>x.k===act);
+      msgEl.className="msg good";msgEl.innerHTML=p.txt;
+    }else{msgEl.className="msg";msgEl.textContent="点上面的结构名，看看谁有、谁没有。";}
+    draw();
+  });
+  window.addEventListener("resize",()=>{if(document.getElementById("vCmp").classList.contains("show"))resize();});
+  return{open(){act=null;[...rowEl.children].forEach(x=>x.classList.remove("on"));msgEl.className="msg";msgEl.textContent="左边是植物细胞，右边是动物细胞。点上面的结构名，看看谁有、谁没有。";resize();},resize};
+})();
+
+/* ================= 6. 细胞分裂 ================= */
+const div=(()=>{
+  const cv=document.getElementById("cvDiv"),msgEl=document.getElementById("divMsg"),
+   chrEl=document.getElementById("divChr"),goBtn=document.getElementById("divGo");
+  let ctx=null,W=0,H=0,raf=null;
+  const S={t:0,run:false,gen:0};
+  function resize(){const f=fit(cv,280,320);ctx=f.ctx;W=f.W;H=f.H;draw();}
+  function chromo(x,y,s,alpha){
+    ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.translate(x,y);ctx.lineCap="round";
+    ctx.strokeStyle="#8f6fe0";ctx.lineWidth=Math.max(3.4,s*0.19);
+    ctx.beginPath();
+    ctx.moveTo(-s*0.30,-s*0.40);ctx.lineTo(s*0.30,s*0.40);
+    ctx.moveTo(s*0.30,-s*0.40);ctx.lineTo(-s*0.30,s*0.40);
+    ctx.stroke();
+    C(ctx,0,0,s*0.15,"#d6c9fa","#8f6fe0",2);
+    ctx.restore();
+  }
+  function draw(){
+    if(!ctx)return;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle="#fffdf7";ctx.fillRect(0,0,W,H);
+    const t=S.t, cx=W*0.5, cy=H*0.46, R=Math.min(W*0.24,H*0.30);
+    const repl=Math.min(1,t/0.22), sep=Math.max(0,Math.min(1,(t-0.22)/0.34)),
+      pinch=Math.max(0,Math.min(1,(t-0.56)/0.28)), split=Math.max(0,(t-0.84)/0.16);
+    // 细胞
+    const wDn=1-split*0.0;
+    ctx.save();
+    if(split<=0.001){
+      RR(ctx,cx-R,cy-R*0.86,R*2,R*1.72,40);
+      ctx.fillStyle="rgba(255,240,208,.85)";ctx.fill();
+      ctx.strokeStyle="#e2b06a";ctx.lineWidth=5;ctx.stroke();
+      // 内陷
+      if(pinch>0){
+        const d=pinch*R*0.72;
+        ctx.beginPath();ctx.moveTo(cx-R,cy-R*0.86+2);
+        ctx.quadraticCurveTo(cx,cy-d*1.6,cx+R,cy-R*0.86+2);ctx.strokeStyle="#e2b06a";ctx.lineWidth=5;ctx.stroke();
+        ctx.beginPath();ctx.moveTo(cx-R,cy+R*0.86-2);
+        ctx.quadraticCurveTo(cx,cy+d*1.6,cx+R,cy+R*0.86-2);ctx.strokeStyle="#e2b06a";ctx.lineWidth=5;ctx.stroke();
+      }
+      const off=R*0.5*sep+6;
+      chromo(cx-off,cy-R*0.24,42,1);
+      chromo(cx-off,cy+R*0.24,42,1);
+      chromo(cx+off,cy-R*0.24,42,repl);
+      chromo(cx+off,cy+R*0.24,42,repl);
+    }else{
+      const gap=R*0.07;
+      [-1,1].forEach(s=>{
+        const mx=cx+s*(R*0.60+gap*split);
+        RR(ctx,mx-R*0.54,cy-R*0.70,R*1.08,R*1.40,36);
+        ctx.fillStyle="rgba(255,240,208,.85)";ctx.fill();
+        ctx.strokeStyle="#e2b06a";ctx.lineWidth=5;ctx.stroke();
+        chromo(mx-R*0.17,cy-R*0.20,34);
+        chromo(mx+R*0.17,cy+R*0.20,34);
+      });
+    }
+    ctx.restore();
+    // 标注
+    ctx.font="700 12.5px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.textAlign="center";ctx.fillStyle="#8b8074";
+    if(S.t<=0.001)ctx.fillText("一个细胞，染色体 2 条",cx,cy+R*1.05);
+    else if(S.t<0.22)ctx.fillText("① 染色体复制：2 条 → 4 条",cx,cy+R*1.05);
+    else if(S.t>=0.22&&S.t<0.56)ctx.fillText("② 染色体分成完全相同的两份",cx,cy+R*1.05);
+    else if(S.t>=0.56&&S.t<0.84)ctx.fillText("③ 细胞中部向内凹陷",cx,cy+R*1.05);
+    else if(S.t>=0.84)ctx.fillText("④ 变成两个新细胞，染色体数不变",cx,cy+R*1.05);
+    if(S.gen>0){
+      ctx.textAlign="right";ctx.fillStyle="#c2762c";
+      ctx.fillText("已经分裂 "+S.gen+" 次",W-14,H-14);
+    }
+    kid(ctx,W*0.085,H*0.95,Math.min(H*0.20,68),{wave:S.t>=0.84,legA:0.2});
+  }
+  function loop(){
+    raf=requestAnimationFrame(()=>{
+      if(!document.getElementById("vDiv").classList.contains("show")){raf=null;return;}
+      if(S.run){
+        S.t=Math.min(1,S.t+0.0072);
+        if(S.t>=1){
+          S.run=false;S.gen++;goBtn.disabled=false;goBtn.textContent="再分裂一次";
+          msgEl.className="msg good";
+          msgEl.innerHTML="变成两个细胞了。每个新细胞里还是 <b>2 条染色体</b>——<br>因为分裂前先复制，分裂时平均分开，所以<b>染色体数目不变</b>。";
+          Snd.cheer();
+        }
+        draw();
+      }
+      loop();
+    });
+  }
+  function kick(){if(!raf)loop();}
+  goBtn.addEventListener("click",()=>{
+    if(S.run)return;
+    S.run=true;S.t=0;goBtn.disabled=true;goBtn.textContent="分裂中…";
+    msgEl.className="msg";msgEl.textContent="看着：染色体先复制，然后一份去这头、一份去那头，最后细胞中间分开。";
+    Snd.click();kick();
+  });
+  document.getElementById("divReset").addEventListener("click",()=>{
+    S.run=false;S.t=0;S.gen=0;goBtn.disabled=false;goBtn.textContent="让它分裂";
+    msgEl.className="msg";msgEl.textContent="一个细胞要变成两个，先得把染色体复制一份，再平均分开。";
+    draw();
+  });
+  window.addEventListener("resize",()=>{if(document.getElementById("vDiv").classList.contains("show"))resize();});
+  return{open(){resize();kick();msgEl.className="msg";msgEl.textContent="一个细胞要变成两个，先得把染色体复制一份，再平均分开。";},resize};
+})();
+
+/* ================= 7. 草履虫避盐 ================= */
+const para=(()=>{
+  const cv=document.getElementById("cvPara"),msgEl=document.getElementById("pMsg");
+  let ctx=null,W=0,H=0,raf=null,stim=null,before=0;
+  const P=[];
+  function init(){
+    P.length=0;
+    for(let k=0;k<5;k++){
+      P.push({x:0.26+Math.random()*0.48,y:0.28+Math.random()*0.44,a:Math.random()*6.28,v:0.6+Math.random()*0.5});
+    }
+    stim=null;
+  }
+  function resize(){const f=fit(cv,280,320);ctx=f.ctx;W=f.W;H=f.H;draw();}
+  function dish(){return {cx:W*0.5,cy:H*0.5,r:Math.min(W*0.42,H*0.44)};}
+  function drawPara(p,idx){
+    const x=p.x*W,y=p.y*H,k=Math.min(W,H)*0.0026;
+    ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.rotate(p.a);
+    // 纤毛
+    ctx.strokeStyle="rgba(120,190,210,.85)";ctx.lineWidth=1.2;
+    for(let k=0;k<14;k++){
+      const ang=k/14*Math.PI*2;
+      const px=Math.cos(ang)*15,py=Math.sin(ang)*8;
+      ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(ang)*4,py+Math.sin(ang)*4);ctx.stroke();
+    }
+    // 身体
+    ctx.beginPath();ctx.ellipse(0,0,16,8.5,0,0,7);
+    ctx.fillStyle="rgba(190,235,245,.92)";ctx.fill();
+    ctx.strokeStyle="#7ac7e3";ctx.lineWidth=2;ctx.stroke();
+    // 口沟
+    ctx.beginPath();ctx.moveTo(-2,-6);ctx.quadraticCurveTo(8,-2,4,6);ctx.strokeStyle="#61aec9";ctx.lineWidth=1.8;ctx.stroke();
+    // 大核 + 收缩泡
+    C(ctx,-1,1,3.2,"#a78bfa");
+    C(ctx,-11,-2,1.8,"#7ac7e3");
+    C(ctx,10,-2,1.6,"#7ac7e3");
+    ctx.restore();
+  }
+  function draw(){
+    if(!ctx)return;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle="#fffdf7";ctx.fillRect(0,0,W,H);
+    const d=dish();
+    C(ctx,d.cx,d.cy,d.r,"#f0fbff","#bfe6f4",4);
+    C(ctx,d.cx,d.cy,d.r-8,null,"rgba(191,230,244,.6)",2);
+    // 培养液里的小点
+    ctx.fillStyle="rgba(150,200,215,.28)";
+    for(let k=0;k<30;k++){const a=k*2.399,r=d.r*0.9*Math.sqrt((k%9)/9+0.1);
+      C(ctx,d.cx+Math.cos(a)*r,d.cy+Math.sin(a)*r,1.6,"rgba(150,200,215,.3)");}
+    if(stim){
+      const sx=stim.x*W,sy=stim.y*H;
+      ctx.globalAlpha=Math.min(1,stim.t*3)*0.9;
+      if(stim.k==="salt"){
+        for(let k=0;k<7;k++){const a=k*0.9;
+          ctx.save();ctx.translate(sx+Math.cos(a)*10,sy+Math.sin(a)*8);ctx.rotate(a);
+          ctx.fillStyle="#ffffff";RR(ctx,-5,-5,10,10,2);ctx.fill();
+          ctx.strokeStyle="#c8d8e0";ctx.lineWidth=1.4;ctx.stroke();ctx.restore();}
+      }else{
+        C(ctx,sx,sy,16,"rgba(196,140,80,.20)");
+        C(ctx,sx,sy,8,"rgba(196,140,80,.55)","#a86a35",2);
+      }
+      ctx.globalAlpha=1;
+    }
+    P.forEach(drawPara);
+    // 小助手
+    kid(ctx,W*0.075,H*1.0,Math.min(H*0.26,92),{legA:0.2});
+  }
+  function step(){
+    const d=dish();
+    if(stim)stim.t=Math.min(2,stim.t+1/60);
+    P.forEach(p=>{
+      let vx=Math.cos(p.a)*p.v*0.0016, vy=Math.sin(p.a)*p.v*0.0016;
+      if(stim){
+        const dx=p.x-stim.x,dy=p.y-stim.y,dist=Math.hypot(dx,dy)+1e-6;
+        const near=Math.min(1,140/(dist*W));
+        const s=p.v*0.0040*near;
+        if(stim.k==="salt"){vx+=dx/dist*s;vy+=dy/dist*s;}
+        else{vx-=dx/dist*s;vy-=dy/dist*s;}
+        if(dist*W<52){ // 碰到盐粒，猛躲
+          if(stim.k==="salt"){vx+=dx/dist*0.004;vy+=dy/dist*0.004;}
+        }
+      }
+      p.a+= (Math.random()-0.5)*0.25;
+      let nx=p.x+vx, ny=p.y+vy;
+      const rr=Math.hypot((nx-d.cx/W),(ny-d.cy/H));
+      if(rr> (d.r/W)*0.86){ // 撞壁转向
+        const ang=Math.atan2((p.y-d.cy/H),(p.x-d.cx/W));
+        nx=p.x+Math.cos(ang+Math.PI*0.7)*0.004;
+        ny=p.y+Math.sin(ang+Math.PI*0.7)*0.004;
+        p.a=ang+Math.PI*0.7;
+      }
+      p.x=nx;p.y=ny;
+    });
+  }
+  function loop(){
+    raf=requestAnimationFrame(()=>{
+      if(!document.getElementById("vPara").classList.contains("show")){raf=null;return;}
+      step();draw();loop();
+    });
+  }
+  function kick(){if(!raf){raf=null;loop();}}
+  function drop(kind,e){
+    const p=posOf(e,cv,W,H),d=dish();
+    if(Math.hypot(p.x-d.cx,p.y-d.cy)>d.r-10)return;
+    stim={k:kind,x:p.x/W,y:p.y/H,t:0};
+    if(kind==="salt")Snd.salt();else Snd.pop();
+    setTimeout(()=>{
+      const d2=dish();
+      const mean=P.reduce((s,q)=>s+Math.hypot(q.x-stim.x,q.y-stim.y),0)/P.length;
+      if(kind==="salt"){
+        msgEl.className="msg good";
+        msgEl.innerHTML="草履虫都往远处游了——这就是<b>逃避有害刺激</b>。<br>它只有一个细胞，却能对外界刺激作出反应，这种特性叫<b>应激性</b>。";
+      }else{
+        msgEl.className="msg good";
+        msgEl.innerHTML="草履虫都聚过来了——这是<b>趋向有利刺激</b>（牛肉汁里的有机物能吃）。<br>趋利避害，它靠的是细胞膜上的感受和纤毛的摆动。";
+      }
+      Snd.done();
+    },1100);
+  }
+  cv.addEventListener("click",e=>{drop(pending||"salt",e);pending=null;Snd.click();});
+  let pending=null;
+  document.getElementById("pSalt").onclick=()=>{pending="salt";Snd.click();msgEl.className="msg";msgEl.textContent="盐粒拿在手上，点一下皿里任意位置撒下去。";};
+  document.getElementById("pFood").onclick=()=>{pending="food";Snd.click();msgEl.className="msg";msgEl.textContent="牛肉汁拿在手上，点一下皿里任意位置滴下去。";};
+  document.getElementById("pReset").onclick=()=>{init();Snd.pop();msgEl.className="msg";msgEl.textContent="换了一皿新鲜培养液，草履虫重新散开了。";draw();};
+  window.addEventListener("resize",()=>{if(document.getElementById("vPara").classList.contains("show"))resize();});
+  return{
+    open(){init();resize();kick();msgEl.className="msg";msgEl.textContent="草履虫在培养液里游。撒盐（有害刺激）和滴牛肉汁（有利刺激），看它往哪边去。";},
+    resize
+  };
+})();
+
+/* ========== 启动 ========== */
+const bSnd=document.getElementById("btnSnd");
+bSnd.textContent=Snd.on?"🔊":"🔇";
+bSnd.onclick=()=>{bSnd.textContent=Snd.toggle()?"🔊":"🔇";};
+const homeEl=document.getElementById("home");
+if(/doubao\.link|feishu\.link/.test(location.hostname))homeEl.href="https://4me6fs54bptty.doubao.link/app/app_17m9ej95kf6/";
+const mi=(location.hash||"").match(/^#(\d+)/);
+window.BIO={hunt:hunt,quiz:quiz,micro:micro,cell:cell,cmp:cmp,div:div,para:para};
+select(mi&&+mi[1]>=1&&+mi[1]<=DATA.length?+mi[1]-1:0);
+</script>
+</body>
+</html>
